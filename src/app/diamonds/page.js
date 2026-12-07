@@ -1,661 +1,1452 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { submitInquiry } from "@/redux/inquirySlice";
 import toast from "react-hot-toast";
 import Layout from "@/components/layout/Layout";
+import DiamondCard from "@/components/ui/DiamondCard";
+import {
+  BUDGET_PRESETS,
+  CARAT_PRESETS,
+  CLARITY_GRADES,
+  COLOR_GRADES,
+  CUT_GRADES,
+  DIAMOND_SHAPES,
+  DIAMONDS_CATALOG,
+  FLUORESCENCE_GRADES,
+  LAB_OPTIONS,
+  LOCATION_OPTIONS,
+  POLISH_GRADES,
+  SYMMETRY_GRADES,
+} from "@/data/diamondsCatalog";
+import { loadDiamondInventory } from "@/utils/diamondInventory";
+import {
+  FiChevronDown,
+  FiChevronUp,
+  FiFileText,
+  FiRotateCcw,
+  FiSearch,
+  FiSliders,
+  FiX,
+} from "react-icons/fi";
+import { HiOutlineArrowsUpDown, HiOutlineSparkles } from "react-icons/hi2";
+import { FaWhatsapp } from "react-icons/fa";
 
-/** ---------- helpers ---------- */
-const formatMoney = (n) =>
-  new Intl.NumberFormat("en-HK", {
-    style: "currency",
-    currency: "HKD",
-    maximumFractionDigits: 0,
-  }).format(n);
+const INITIAL_FILTERS = {
+  origin: "all", // 'all' | 'natural' | 'labgrown'
+  shapes: [],
+  priceMin: "",
+  priceMax: "",
+  caratMin: "",
+  caratMax: "",
+  colors: [],
+  clarities: [],
+  cuts: [],
+  polishes: [],
+  symmetries: [],
+  fluorescences: [],
+  labs: [],
+  location: "All",
+};
 
-/** ---------- data ---------- */
-const SHAPES = [
-  {
-    id: "Round",
-    svg: (
-      <img
-        src="/shape/Round.png"
-        className="h-8 w-8 object-contain"
-        alt="Round Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Princess",
-    svg: (
-      <img
-        src="/shape/Princess.png"
-        className="h-8 w-8 object-contain"
-        alt="Princess Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Cushion",
-    svg: (
-      <img
-        src="/shape/Cushion.png"
-        className="h-8 w-8 object-contain"
-        alt="Cushion Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Emerald",
-    svg: (
-      <img
-        src="/shape/Emerald.png"
-        className="h-8 w-8 object-contain"
-        alt="Emerald Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Oval",
-    svg: (
-      <img
-        src="/shape/Oval.png"
-        className="h-8 w-8 object-contain"
-        alt="Oval Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Pear",
-    svg: (
-      <img
-        src="/shape/Pear.png"
-        className="h-8 w-8 object-contain"
-        alt="Pear Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Asscher",
-    svg: (
-      <img
-        src="/shape/Asscher.png"
-        className="h-8 w-8 object-contain"
-        alt="Asscher Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Radiant",
-    svg: (
-      <img
-        src="/shape/Radiant.png"
-        className="h-8 w-8 object-contain"
-        alt="Radiant Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Heart",
-    svg: (
-      <img
-        src="/shape/Heart.png"
-        className="h-8 w-8 object-contain"
-        alt="Heart Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Marquise",
-    svg: (
-      <img
-        src="/shape/Marquise.png"
-        className="h-8 w-8 object-contain"
-        alt="Marquise Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Trillion",
-    svg: (
-      <img
-        src="/shape/Trillion.png"
-        className="h-8 w-8 object-contain"
-        alt="Trillion Diamond Shape"
-      />
-    ),
-  },
-  {
-    id: "Other",
-    svg: (
-      <span className="text-[10px] tracking-widest uppercase font-semibold text-neutral-400">
-        Other
-      </span>
-    ),
-  },
-];
+function FilterSection({ title, defaultOpen = true, badgeCount = 0, children }) {
+  const [open, setOpen] = useState(defaultOpen);
 
-const BUDGET_PRESETS = [
-  { label: "Under HK$10k", min: 0, max: 10000 },
-  { label: "HK$10k – HK$30k", min: 10000, max: 30000 },
-  { label: "HK$30k – HK$60k", min: 30000, max: 60000 },
-  { label: "HK$60k – HK$100k", min: 60000, max: 100000 },
-  { label: "HK$100k – HK$200k", min: 100000, max: 200000 },
-  { label: "HK$200k+", min: 200000, max: 2000000 },
-];
+  return (
+    <div className="border-b border-neutral-100 py-3.5 last:border-b-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full flex items-center justify-between text-left cursor-pointer group"
+      >
+        <span className="text-[10.5px] font-sans font-bold uppercase tracking-[0.2em] text-black group-hover:text-black flex items-center gap-2">
+          {title}
+          {badgeCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-neutral-900 text-white text-[9px] font-semibold">
+              {badgeCount}
+            </span>
+          )}
+        </span>
+        {open ? (
+          <FiChevronUp className="w-3.5 h-3.5 text-neutral-400" />
+        ) : (
+          <FiChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+        )}
+      </button>
+      {open && <div className="mt-3">{children}</div>}
+    </div>
+  );
+}
 
-const CARAT_PRESETS = [
-  { label: "Under 0.50 ct", min: 0.1, max: 0.5 },
-  { label: "0.50 – 1.00 ct", min: 0.5, max: 1.0 },
-  { label: "1.00 – 1.50 ct", min: 1.0, max: 1.5 },
-  { label: "1.50 – 2.00 ct", min: 1.5, max: 2.0 },
-  { label: "2.00 – 3.00 ct", min: 2.0, max: 3.0 },
-  { label: "3.00 ct+", min: 3.0, max: 15.0 },
-];
-
-const CLARITY = [
-  "FL",
-  "IF",
-  "VVS1",
-  "VVS2",
-  "VS1",
-  "VS2",
-  "SI1",
-  "SI2",
-  "SI3",
-  "I1",
-  "I2",
-  "I3",
-];
-const COLORS = ["D", "E", "F", "G", "H", "I", "J", "K", "L"];
-const CUTS = ["Ideal", "Excellent", "Very Good", "Good", "Fair", "Poor"];
-const POLISH = ["Ideal", "Excellent", "Very Good", "Good", "Fair", "Poor"];
-const SYMM = ["Ideal", "Excellent", "Very Good", "Good", "Fair", "Poor"];
-const FLUOR = ["None", "Faint", "Medium", "Strong", "Very Strong"];
-const LABS = ["GIA", "IGI"];
-
-export default function DiamondProductPage() {
+function DiamondsCatalogContent() {
+  const searchParams = useSearchParams();
   const dispatch = useDispatch();
   const { submitting } = useSelector((state) => state.inquiry);
 
-  const [activeCategory, setActiveCategory] = useState("natural"); // 'natural'
-  const [filters, setFilters] = useState({
-    shape: "Round",
-    clarity: [],
-    color: [],
-    cut: "Excellent",
-    polish: "Excellent",
-    symmetry: "Excellent",
-    fluorescence: "None",
-    lab: [],
-    price: [10000, 30000],
-    carat: [0.5, 1.0],
+  const [catalogDiamonds, setCatalogDiamonds] = useState(DIAMONDS_CATALOG);
+  const [visibleCount, setVisibleCount] = useState(24);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCatalogDiamonds(loadDiamondInventory());
+  }, []);
+
+  const [filters, setFilters] = useState(() => {
+    const shapeParam = searchParams.get("shape");
+    const originParam = searchParams.get("origin");
+    const next = { ...INITIAL_FILTERS };
+    if (shapeParam) {
+      const upper = shapeParam.toUpperCase();
+      if (DIAMOND_SHAPES.some((s) => s.id === upper)) {
+        next.shapes = [upper];
+      }
+    }
+    if (originParam === "natural" || originParam === "labgrown") {
+      next.origin = originParam;
+    }
+    return next;
   });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("price-asc");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const [notes, setNotes] = useState("");
+  // Compare state (up to 4 diamonds)
+  const [compareIds, setCompareIds] = useState([]);
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
 
-  const OWNER_NUMBER = "9376557788";
-  const OWNER_EMAIL = "prashil@dnitin.com";
+  // Detail / Certificate / Appointment modals
+  const [detailDiamond, setDetailDiamond] = useState(null);
+  const [appointDiamond, setAppointDiamond] = useState(null);
+  const [customInquiryOpen, setCustomInquiryOpen] = useState(false);
+  const [inquiryNotes, setInquiryNotes] = useState("");
+  const [inquiryEmail, setInquiryEmail] = useState("");
+  const [inquiryName, setInquiryName] = useState("");
+  const [inquiryPhone, setInquiryPhone] = useState("");
 
-  const setSingle = (key, val) =>
-    setFilters((prev) => ({ ...prev, [key]: val }));
-
-  const toggleMulti = (key, val) =>
+  const toggleArrayFilter = (key, value) => {
     setFilters((prev) => {
-      const set = new Set(prev[key]);
-      set.has(val) ? set.delete(val) : set.add(val);
-      return { ...prev, [key]: Array.from(set) };
+      const exists = prev[key].includes(value);
+      return {
+        ...prev,
+        [key]: exists
+          ? prev[key].filter((item) => item !== value)
+          : [...prev[key], value],
+      };
+    });
+  };
+
+  const resetAllFilters = () => {
+    setFilters(INITIAL_FILTERS);
+    setSearchQuery("");
+  };
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.origin !== "all") count += 1;
+    count += filters.shapes.length;
+    if (filters.priceMin !== "" || filters.priceMax !== "") count += 1;
+    if (filters.caratMin !== "" || filters.caratMax !== "") count += 1;
+    count += filters.colors.length;
+    count += filters.clarities.length;
+    count += filters.cuts.length;
+    count += filters.polishes.length;
+    count += filters.symmetries.length;
+    count += filters.fluorescences.length;
+    count += filters.labs.length;
+    if (filters.location !== "All") count += 1;
+    return count;
+  }, [filters]);
+
+  const filteredDiamonds = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const minPrice = filters.priceMin !== "" ? Number(filters.priceMin) : null;
+    const maxPrice = filters.priceMax !== "" ? Number(filters.priceMax) : null;
+    const minCarat = filters.caratMin !== "" ? Number(filters.caratMin) : null;
+    const maxCarat = filters.caratMax !== "" ? Number(filters.caratMax) : null;
+
+    const list = catalogDiamonds.filter((d) => {
+      if (filters.origin !== "all" && d.origin !== filters.origin) return false;
+      if (filters.shapes.length > 0 && !filters.shapes.includes(d.shape))
+        return false;
+      if (minPrice !== null && d.priceHKD < minPrice) return false;
+      if (maxPrice !== null && d.priceHKD > maxPrice) return false;
+      if (minCarat !== null && d.carat < minCarat) return false;
+      if (maxCarat !== null && d.carat > maxCarat) return false;
+      if (filters.colors.length > 0 && !filters.colors.includes(d.color))
+        return false;
+      if (filters.clarities.length > 0 && !filters.clarities.includes(d.clarity))
+        return false;
+      if (filters.cuts.length > 0 && !filters.cuts.includes(d.cut))
+        return false;
+      if (filters.polishes.length > 0 && !filters.polishes.includes(d.polish))
+        return false;
+      if (
+        filters.symmetries.length > 0 &&
+        !filters.symmetries.includes(d.symmetry)
+      )
+        return false;
+      if (
+        filters.fluorescences.length > 0 &&
+        !filters.fluorescences.includes(d.fluorescence)
+      )
+        return false;
+      if (filters.labs.length > 0 && !filters.labs.includes(d.lab))
+        return false;
+      if (filters.location !== "All" && d.location !== filters.location)
+        return false;
+
+      if (q) {
+        const haystack =
+          `${d.id} ${d.shape} ${d.color} ${d.clarity} ${d.lab} ${d.certificate} ${d.notes}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
     });
 
-  const handleBudgetPreset = (preset) => {
-    setFilters((prev) => ({ ...prev, price: [preset.min, preset.max] }));
+    return [...list].sort((a, b) => {
+      switch (sortBy) {
+        case "price-desc":
+          return b.priceHKD - a.priceHKD;
+        case "carat-asc":
+          return a.carat - b.carat;
+        case "carat-desc":
+          return b.carat - a.carat;
+        case "price-asc":
+        default:
+          return a.priceHKD - b.priceHKD;
+      }
+    });
+  }, [catalogDiamonds, filters, searchQuery, sortBy]);
+
+  const displayedDiamonds = useMemo(
+    () => filteredDiamonds.slice(0, visibleCount),
+    [filteredDiamonds, visibleCount],
+  );
+
+  const comparedDiamonds = useMemo(
+    () => catalogDiamonds.filter((d) => compareIds.includes(d.id)),
+    [catalogDiamonds, compareIds],
+  );
+
+  const handleToggleCompare = (id) => {
+    setCompareIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((item) => item !== id);
+      }
+      if (prev.length >= 4) {
+        toast.error("You can compare up to 4 diamonds at once.");
+        return prev;
+      }
+      return [...prev, id];
+    });
   };
 
-  const handleMinPriceChange = (val) => {
-    const num = val === "" ? "" : Number(val);
-    setFilters((prev) => ({ ...prev, price: [num, prev.price[1]] }));
-  };
+  const handleSubmitInquiry = async (e) => {
+    e.preventDefault();
+    const target = appointDiamond;
 
-  const handleMaxPriceChange = (val) => {
-    const num = val === "" ? "" : Number(val);
-    setFilters((prev) => ({ ...prev, price: [prev.price[0], num] }));
-  };
+    const payload = target
+      ? {
+        category: target.origin === "labgrown" ? "labgrown" : "natural",
+        shape: target.shape,
+        clarity: [target.clarity],
+        color: [target.color],
+        cut: target.cut,
+        polish: target.polish,
+        symmetry: target.symmetry,
+        fluorescence: target.fluorescence,
+        lab: [target.lab],
+        price: [target.priceHKD, target.priceHKD],
+        carat: [target.carat, target.carat],
+        notes: `Appointment request for ${target.id} (${target.certificate}) — ${target.carat.toFixed(2)}ct ${target.shape} ${target.color} ${target.clarity} (${target.lab}, HK$${target.priceHKD.toLocaleString("en-US")}).${inquiryName ? ` Client: ${inquiryName}.` : ""
+          }${inquiryEmail ? ` Email: ${inquiryEmail}.` : ""}${inquiryPhone ? ` Phone: ${inquiryPhone}.` : ""
+          }${inquiryNotes ? ` Notes: ${inquiryNotes}` : ""}`,
+      }
+      : {
+        category: filters.origin === "all" ? "natural" : filters.origin,
+        shape: filters.shapes[0] || "ROUND",
+        clarity: filters.clarities,
+        color: filters.colors,
+        cut: filters.cuts[0] || "EX",
+        polish: filters.polishes[0] || "EX",
+        symmetry: filters.symmetries[0] || "EX",
+        fluorescence: filters.fluorescences[0] || "NON",
+        lab: filters.labs,
+        price: [
+          Number(filters.priceMin || 1000),
+          Number(filters.priceMax || 50000),
+        ],
+        carat: [
+          Number(filters.caratMin || 0.3),
+          Number(filters.caratMax || 2.0),
+        ],
+        notes: `Custom diamond sourcing inquiry.${inquiryName ? ` Client: ${inquiryName}.` : ""
+          }${inquiryEmail ? ` Email: ${inquiryEmail}.` : ""}${inquiryPhone ? ` Phone: ${inquiryPhone}.` : ""
+          }${inquiryNotes ? ` Notes: ${inquiryNotes}` : ""}`,
+      };
 
-  const handleCaratPreset = (preset) => {
-    setFilters((prev) => ({ ...prev, carat: [preset.min, preset.max] }));
-  };
-
-  const handleMinCaratChange = (val) => {
-    const num = val === "" ? "" : Number(val);
-    setFilters((prev) => ({ ...prev, carat: [num, prev.carat[1]] }));
-  };
-
-  const handleMaxCaratChange = (val) => {
-    const num = val === "" ? "" : Number(val);
-    setFilters((prev) => ({ ...prev, carat: [prev.carat[0], num] }));
-  };
-
-  const shareViaEmail = async () => {
-    const payload = {
-      budget_min: Number(filters.price[0]) || 0,
-      budget_max: Number(filters.price[1]) || 0,
-      carat_min: Number(filters.carat[0]) || 0,
-      carat_max: Number(filters.carat[1]) || 0,
-      shape: filters.shape?.toLowerCase() || "",
-      clarity_grades: filters.clarity.length ? filters.clarity : [],
-      color_grades: filters.color.length ? filters.color : [],
-      certification_labs: filters.lab.length ? filters.lab : [],
-      cut_grades: filters.cut ? [filters.cut.toUpperCase()] : [],
-      polish_grades: filters.polish ? [filters.polish.toUpperCase()] : [],
-      symmetry_grades: filters.symmetry ? [filters.symmetry.toUpperCase()] : [],
-      fluorescence_intensity: filters.fluorescence
-        ? [filters.fluorescence.toUpperCase()]
-        : [],
-      additional_notes: notes || "",
-    };
-
-    try {
-      const data = await dispatch(submitInquiry(payload)).unwrap();
-      toast.success(data?.message);
-      resetAll();
-    } catch (err) {
-      toast.error(`Failed to submit inquiry: ${err}`);
+    const resultAction = await dispatch(submitInquiry(payload));
+    if (submitInquiry.fulfilled.match(resultAction)) {
+      toast.success(
+        target
+          ? `Appointment request sent for ${target.id}!`
+          : "Custom sourcing inquiry submitted!",
+      );
+      setAppointDiamond(null);
+      setCustomInquiryOpen(false);
+      setInquiryNotes("");
+    } else {
+      toast.error(resultAction.payload || "Failed to submit inquiry");
     }
   };
 
-  const resetAll = () => {
-    setFilters({
-      shape: "Round",
-      clarity: [],
-      color: [],
-      cut: "Excellent",
-      polish: "Excellent",
-      symmetry: "Excellent",
-      fluorescence: "None",
-      lab: [],
-      price: [10000, 30000],
-      carat: [0.5, 1.0],
-    });
-    setNotes("");
-  };
-
-  return (
-    <Layout>
-      <div className="mx-auto w-full px-3 sm:px-6 lg:px-8 max-w-[1400px]">
-        {/* Header */}
-        <div className="text-center space-y-1 py-4 sm:py-6">
-          <h1 className="text-2xl sm:text-3xl font-serif font-light text-neutral-900 tracking-widest">
-            Explore Diamonds
-          </h1>
+  const renderFilterPanelContent = () => (
+    <div className="divide-y divide-neutral-100">
+      {/* Origin */}
+      <FilterSection
+        title="Diamond Origin"
+        badgeCount={filters.origin !== "all" ? 1 : 0}
+      >
+        <div className="grid grid-cols-3 gap-1.5 bg-neutral-100/80 p-1 rounded-[6px]">
+          {[
+            { id: "all", label: "All" },
+            { id: "natural", label: "Natural" },
+            { id: "labgrown", label: "Lab-Grown" },
+          ].map((opt) => {
+            const active = filters.origin === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setFilters((p) => ({ ...p, origin: opt.id }))}
+                className={`py-1.5 px-2 rounded-[4px] text-[10px] font-sans font-semibold uppercase tracking-wider transition-all cursor-pointer ${active
+                  ? "bg-white text-black shadow-2xs"
+                  : "text-black/70 hover:text-black"
+                  }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
-        {/* Main Specification Card */}
-        <div className="bg-white p-4 sm:p-8 space-y-6 sm:space-y-8 shadow-sm rounded-xl border border-neutral-100/80">
-          {/* Inputs Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 pt-2">
-            {/* Budget Range Section */}
-            <div className="space-y-3.5 text-left">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400 border-b border-neutral-100 pb-2">
-                Budget Range (HKD)
-              </h3>
+      </FilterSection>
 
-              {/* Presets Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {BUDGET_PRESETS.map((p) => {
-                  const active =
-                    filters.price[0] === p.min && filters.price[1] === p.max;
-                  return (
-                    <button
-                      key={p.label}
-                      onClick={() => handleBudgetPreset(p)}
-                      className={`px-2.5 py-2 rounded-lg border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer text-center
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white shadow-3xs"
-                          : "border-neutral-200/60 text-neutral-600 bg-transparent hover:border-neutral-900 hover:text-neutral-900"
-                        }`}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
+      {/* Shape */}
+      <FilterSection title="Shape" badgeCount={filters.shapes.length}>
+        <div className="grid grid-cols-2 gap-1.5">
+          {DIAMOND_SHAPES.map((shape) => {
+            const active = filters.shapes.includes(shape.id);
+            return (
+              <button
+                key={shape.id}
+                type="button"
+                onClick={() => toggleArrayFilter("shapes", shape.id)}
+                className={`flex items-center gap-2 px-2.5 py-2 rounded-[5px] border text-left transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200/80 bg-white text-black hover:border-neutral-400"
+                  }`}
+              >
+                <img
+                  src={shape.image}
+                  alt={shape.label}
+                  className={`w-4 h-4 object-contain shrink-0 ${active ? "invert brightness-200" : "opacity-75"
+                    }`}
+                />
+                <span className="text-[10.5px] font-sans font-medium tracking-wide truncate">
+                  {shape.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
 
-              {/* Custom inputs */}
-              <div className="flex gap-3 items-center pt-1">
-                <div className="flex-1 relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] uppercase font-bold tracking-widest text-neutral-400 select-none">
-                    Min
-                  </span>
-                  <input
-                    type="number"
-                    value={filters.price[0] === "" ? "" : filters.price[0]}
-                    onChange={(e) => handleMinPriceChange(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-neutral-200 text-xs font-light text-neutral-800 focus:outline-none focus:border-neutral-900 bg-transparent rounded-lg"
-                    placeholder="Min HKD"
-                  />
-                </div>
-                <div className="text-neutral-300 font-light select-none">
-                  &ndash;
-                </div>
-                <div className="flex-1 relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] uppercase font-bold tracking-widest text-neutral-400 select-none">
-                    Max
-                  </span>
-                  <input
-                    type="number"
-                    value={filters.price[1] === "" ? "" : filters.price[1]}
-                    onChange={(e) => handleMaxPriceChange(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-neutral-200 text-xs font-light text-neutral-800 focus:outline-none focus:border-neutral-900 bg-transparent rounded-lg"
-                    placeholder="Max HKD"
-                  />
-                </div>
-              </div>
-            </div>
+      {/* Price (HK$) */}
+      <FilterSection
+        title="Price (HK$)"
+        badgeCount={filters.priceMin !== "" || filters.priceMax !== "" ? 1 : 0}
+      >
+        <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+          {BUDGET_PRESETS.map((preset) => {
+            const active =
+              String(filters.priceMin) === String(preset.min) &&
+              String(filters.priceMax) === String(preset.max);
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() =>
+                  setFilters((p) => ({
+                    ...p,
+                    priceMin: active ? "" : String(preset.min),
+                    priceMax: active ? "" : String(preset.max),
+                  }))
+                }
+                className={`px-2 py-1.5 rounded-[4px] border text-[10px] font-sans font-medium transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            min="0"
+            value={filters.priceMin}
+            onChange={(e) =>
+              setFilters((p) => ({ ...p, priceMin: e.target.value }))
+            }
+            placeholder="Min HK$"
+            className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-[4px] text-[11px] font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"
+          />
+          <span className="text-neutral-300 text-xs">–</span>
+          <input
+            type="number"
+            min="0"
+            value={filters.priceMax}
+            onChange={(e) =>
+              setFilters((p) => ({ ...p, priceMax: e.target.value }))
+            }
+            placeholder="Max HK$"
+            className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-[4px] text-[11px] font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"
+          />
+        </div>
+      </FilterSection>
 
-            {/* Carat Range Section */}
-            <div className="space-y-3.5 text-left">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400 border-b border-neutral-100 pb-2">
-                Carat Weight Range
-              </h3>
+      {/* Carat */}
+      <FilterSection
+        title="Carat Weight"
+        badgeCount={filters.caratMin !== "" || filters.caratMax !== "" ? 1 : 0}
+      >
+        <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+          {CARAT_PRESETS.map((preset) => {
+            const active =
+              String(filters.caratMin) === String(preset.min) &&
+              String(filters.caratMax) === String(preset.max);
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() =>
+                  setFilters((p) => ({
+                    ...p,
+                    caratMin: active ? "" : String(preset.min),
+                    caratMax: active ? "" : String(preset.max),
+                  }))
+                }
+                className={`px-2 py-1.5 rounded-[4px] border text-[10px] font-sans font-medium transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={filters.caratMin}
+            onChange={(e) =>
+              setFilters((p) => ({ ...p, caratMin: e.target.value }))
+            }
+            placeholder="Min ct"
+            className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-[4px] text-[11px] font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"
+          />
+          <span className="text-neutral-300 text-xs">–</span>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={filters.caratMax}
+            onChange={(e) =>
+              setFilters((p) => ({ ...p, caratMax: e.target.value }))
+            }
+            placeholder="Max ct"
+            className="w-full px-2.5 py-1.5 border border-neutral-200 rounded-[4px] text-[11px] font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"
+          />
+        </div>
+      </FilterSection>
 
-              {/* Presets Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {CARAT_PRESETS.map((p) => {
-                  const active =
-                    filters.carat[0] === p.min && filters.carat[1] === p.max;
-                  return (
-                    <button
-                      key={p.label}
-                      onClick={() => handleCaratPreset(p)}
-                      className={`px-2.5 py-2 border rounded-lg text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer text-center
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white shadow-3xs"
-                          : "border-neutral-200/60 text-neutral-600 bg-transparent hover:border-neutral-900 hover:text-neutral-900"
-                        }`}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-              </div>
+      {/* Color */}
+      <FilterSection title="Color" badgeCount={filters.colors.length}>
+        <div className="grid grid-cols-5 gap-1.5">
+          {COLOR_GRADES.map((c) => {
+            const active = filters.colors.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => toggleArrayFilter("colors", c)}
+                className={`py-1.5 border rounded-[4px] text-[10.5px] font-sans font-semibold transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
 
-              {/* Custom inputs */}
-              <div className="flex gap-3 items-center pt-1">
-                <div className="flex-1 relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] uppercase font-bold tracking-widest text-neutral-400 select-none">
-                    Min
-                  </span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={filters.carat[0] === "" ? "" : filters.carat[0]}
-                    onChange={(e) => handleMinCaratChange(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-neutral-200 text-xs font-light text-neutral-800 focus:outline-none focus:border-neutral-900 bg-transparent rounded-lg"
-                    placeholder="Min ct"
-                  />
-                </div>
-                <div className="text-neutral-300 font-light select-none">
-                  &ndash;
-                </div>
-                <div className="flex-1 relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[9px] uppercase font-bold tracking-widest text-neutral-400 select-none">
-                    Max
-                  </span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={filters.carat[1] === "" ? "" : filters.carat[1]}
-                    onChange={(e) => handleMaxCaratChange(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 border border-neutral-200 text-xs font-light text-neutral-800 focus:outline-none focus:border-neutral-900 bg-transparent rounded-lg"
-                    placeholder="Max ct"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+      {/* Clarity */}
+      <FilterSection title="Clarity" badgeCount={filters.clarities.length}>
+        <div className="grid grid-cols-4 gap-1.5">
+          {CLARITY_GRADES.map((c) => {
+            const active = filters.clarities.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => toggleArrayFilter("clarities", c)}
+                className={`py-1.5 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
 
-          {/* Shapes selection */}
-          <div className="space-y-3 pt-2 text-left">
-            <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400 border-b border-neutral-100 pb-2">
-              Select Shape
-            </h3>
-            <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 sm:gap-3">
-              {SHAPES.map((s) => {
-                const active = filters.shape === s.id;
+      {/* Cut */}
+      <FilterSection
+        title="Cut"
+        defaultOpen={false}
+        badgeCount={filters.cuts.length}
+      >
+        <div className="flex flex-wrap gap-1.5">
+          {CUT_GRADES.map((c) => {
+            const active = filters.cuts.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => toggleArrayFilter("cuts", c)}
+                className={`px-2.5 py-1 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      {/* Polish & Symmetry */}
+      <FilterSection
+        title="Polish & Symmetry"
+        defaultOpen={false}
+        badgeCount={filters.polishes.length + filters.symmetries.length}
+      >
+        <div className="space-y-2.5">
+          <div>
+            <p className="text-[9.5px] font-sans uppercase tracking-wider text-black/70 font-semibold mb-1.5">
+              Polish
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {POLISH_GRADES.map((p) => {
+                const active = filters.polishes.includes(p);
                 return (
                   <button
-                    key={s.id}
-                    onClick={() => setSingle("shape", s.id)}
-                    className={`group flex flex-col items-center justify-center py-3 px-2 border rounded-lg transition-all duration-300 cursor-pointer
-                        ${active
-                        ? "border-neutral-900 bg-neutral-950/5 text-neutral-900"
-                        : "border-neutral-200/60 hover:border-neutral-500 text-neutral-500 bg-transparent"
+                    key={p}
+                    type="button"
+                    onClick={() => toggleArrayFilter("polishes", p)}
+                    className={`px-2.5 py-1 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-200 text-neutral-700 hover:border-neutral-400"
                       }`}
-                    title={s.id}
                   >
-                    <div className="h-7 w-7 flex items-center justify-center transition-transform duration-300 group-hover:scale-105 select-none">
-                      {s.svg}
-                    </div>
-                    <span className="mt-1.5 text-[8px] sm:text-[9px] font-sans tracking-widest uppercase font-semibold">
-                      {s.id}
-                    </span>
+                    {p}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <p className="text-[9.5px] font-sans uppercase tracking-wider text-black/70 font-semibold mb-1.5">
+              Symmetry
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {SYMMETRY_GRADES.map((s) => {
+                const active = filters.symmetries.includes(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => toggleArrayFilter("symmetries", s)}
+                    className={`px-2.5 py-1 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-200 text-neutral-700 hover:border-neutral-400"
+                      }`}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </FilterSection>
+
+      {/* Fluorescence */}
+      <FilterSection
+        title="Fluorescence"
+        defaultOpen={false}
+        badgeCount={filters.fluorescences.length}
+      >
+        <div className="grid grid-cols-4 gap-1.5">
+          {FLUORESCENCE_GRADES.map((f) => {
+            const active = filters.fluorescences.includes(f);
+            return (
+              <button
+                key={f}
+                type="button"
+                onClick={() => toggleArrayFilter("fluorescences", f)}
+                className={`py-1.5 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                  ? "border-neutral-900 bg-neutral-900 text-white"
+                  : "border-neutral-200 text-black hover:border-neutral-400"
+                  }`}
+              >
+                {f}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      {/* Lab & Location */}
+      <FilterSection
+        title="Lab & Location"
+        defaultOpen={true}
+        badgeCount={
+          filters.labs.length + (filters.location !== "All" ? 1 : 0)
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <p className="text-[9.5px] font-sans uppercase tracking-wider text-black/70 font-semibold mb-1.5">
+              Report Lab
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {LAB_OPTIONS.map((lab) => {
+                const active = filters.labs.includes(lab);
+                return (
+                  <button
+                    key={lab}
+                    type="button"
+                    onClick={() => toggleArrayFilter("labs", lab)}
+                    className={`py-1.5 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-200 text-neutral-700 hover:border-neutral-400"
+                      }`}
+                  >
+                    {lab}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Properties select grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 pt-2 text-left">
-            {/* Clarity */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Clarity Grade
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {CLARITY.map((c) => {
-                  const active = filters.clarity.includes(c);
-                  return (
-                    <button
-                      key={c}
-                      onClick={() => toggleMulti("clarity", c)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
+          <div>
+            <p className="text-[9.5px] font-sans uppercase tracking-wider text-black/70 font-semibold mb-1.5">
+              Availability
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {LOCATION_OPTIONS.map((loc) => {
+                const active = filters.location === loc;
+                return (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setFilters((p) => ({ ...p, location: loc }))}
+                    className={`py-1.5 border rounded-[4px] text-[10px] font-sans font-semibold transition-all cursor-pointer ${active
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-200 text-neutral-700 hover:border-neutral-400"
+                      }`}
+                  >
+                    {loc}
+                  </button>
+                );
+              })}
             </div>
-
-            {/* Color */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Color Grade
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {COLORS.map((c) => {
-                  const active = filters.color.includes(c);
-                  return (
-                    <button
-                      key={c}
-                      onClick={() => toggleMulti("color", c)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {c}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Lab */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Certification Lab
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {LABS.map((l) => {
-                  const active = filters.lab.includes(l);
-                  return (
-                    <button
-                      key={l}
-                      onClick={() => toggleMulti("lab", l)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {l}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Cut */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Cut Grade
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {CUTS.map((v) => {
-                  const active = filters.cut === v;
-                  return (
-                    <button
-                      key={v}
-                      onClick={() => setSingle("cut", v)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {v}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Polish */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Polish
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {POLISH.map((v) => {
-                  const active = filters.polish === v;
-                  return (
-                    <button
-                      key={v}
-                      onClick={() => setSingle("polish", v)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {v}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Symmetry */}
-            <div className="space-y-2.5">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Symmetry
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {SYMM.map((v) => {
-                  const active = filters.symmetry === v;
-                  return (
-                    <button
-                      key={v}
-                      onClick={() => setSingle("symmetry", v)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {v}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Fluorescence */}
-            <div className="space-y-2.5 md:col-span-2">
-              <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-                Fluorescence Intensity
-              </h3>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {FLUOR.map((v) => {
-                  const active = filters.fluorescence === v;
-                  return (
-                    <button
-                      key={v}
-                      onClick={() => setSingle("fluorescence", v)}
-                      className={`px-3 py-1.5 border text-[9px] sm:text-[10px] font-sans font-bold uppercase tracking-widest transition-all duration-300 rounded-lg cursor-pointer
-                          ${active
-                          ? "border-neutral-900 bg-neutral-900 text-white"
-                          : "border-neutral-200 text-neutral-600 bg-transparent hover:border-neutral-900"
-                        }`}
-                    >
-                      {v}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Additional Notes */}
-          <div className="space-y-2 pt-2 text-left">
-            <h3 className="text-[10px] font-sans font-bold uppercase tracking-[0.25em] text-neutral-400">
-              Additional Specifications & Notes
-            </h3>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="E.g., Preferred table percentage, depth percentage, target certificate ID, or custom setting requirements..."
-              className="w-full p-3 border border-neutral-200 bg-neutral-50/20 text-xs font-light text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 transition-colors duration-300 rounded-lg"
-              rows={3}
-            />
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-row justify-end items-center gap-3 pt-5 border-t border-neutral-100">
-            <button
-              onClick={resetAll}
-              className="px-5 py-2.5 rounded-lg border border-neutral-200 bg-white text-neutral-700 font-sans font-bold text-[10px] tracking-widest uppercase hover:bg-neutral-50 transition-colors duration-300 cursor-pointer"
-            >
-              Reset
-            </button>
-
-            <button
-              onClick={shareViaEmail}
-              disabled={submitting}
-              className="inline-flex rounded-lg justify-center items-center gap-2 px-6 py-2.5 bg-neutral-900 text-white font-sans font-bold text-[10px] tracking-widest uppercase hover:bg-neutral-800 transition-colors duration-300 cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span>{submitting ? "Submitting..." : "Send Inquiry"}</span>
-            </button>
           </div>
         </div>
+      </FilterSection>
+    </div>
+  );
+
+  return (
+    <Layout>
+      <div className="min-h-screen bg-[#FAF9F7] pt-24 pb-20">
+        {/* Compact Luxury Header */}
+        <section className="container mx-auto px-4 sm:px-8 lg:px-10 xl:px-0 pb-6 border-b border-neutral-200/70">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-sans uppercase tracking-[0.28em] text-[#9E6E58] font-semibold mb-1.5">
+                Hong Kong Atelier • GIA & IGI Certified
+              </p>
+              <h1 className="text-3xl sm:text-4xl font-serif font-light text-black tracking-tight">
+                Certified Loose Diamonds
+              </h1>
+              <p className="text-xs sm:text-sm font-sans text-black/75 mt-1.5 max-w-2xl">
+                Filter our live global and Hong Kong vault inventory by shape,
+                4Cs, fluorescence, and lab report, or book a private viewing.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAppointDiamond(null);
+                setCustomInquiryOpen(true);
+              }}
+              className="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-[6px] bg-neutral-900 text-white text-[10.5px] font-sans font-semibold uppercase tracking-[0.16em] hover:bg-neutral-800 transition-colors cursor-pointer shrink-0"
+            >
+              <HiOutlineSparkles className="w-3.5 h-3.5 text-[#D8C7A8]" />
+              <span>Custom Sourcing Inquiry</span>
+            </button>
+          </div>
+        </section>
+
+        {/* Main 12-Column Sidebar + Diamond Grid */}
+        <section className="container mx-auto px-4 sm:px-8 lg:px-10 xl:px-0 pt-6">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-7 items-start">
+            {/* Desktop Left Filter Sidebar */}
+            <aside className="hidden lg:block lg:col-span-3 bg-white border border-neutral-200/80 rounded-[6px] p-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                <div className="flex items-center gap-2">
+                  <FiSliders className="w-3.5 h-3.5 text-black" />
+                  <h2 className="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-black">
+                    Filters
+                  </h2>
+                </div>
+                {activeFilterCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center gap-1 text-[10px] font-sans font-semibold text-[#9E6E58] hover:text-neutral-900 cursor-pointer"
+                  >
+                    <FiRotateCcw className="w-3 h-3" />
+                    Reset ({activeFilterCount})
+                  </button>
+                )}
+              </div>
+              {renderFilterPanelContent()}
+            </aside>
+
+            {/* Right Catalog Area */}
+            <div className="lg:col-span-9 space-y-4">
+              {/* Top Toolbar: Mobile Filter Trigger + Search + Sort */}
+              <div className="bg-white border border-neutral-200/80 rounded-[6px] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen(true)}
+                    className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 border border-neutral-300 rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider text-neutral-800 hover:border-neutral-900 cursor-pointer shrink-0"
+                  >
+                    <FiSliders className="w-3.5 h-3.5" />
+                    <span>Filters</span>
+                    {activeFilterCount > 0 && (
+                      <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-neutral-900 text-white text-[9px]">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="relative flex-1 max-w-md">
+                    <FiSearch className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search certificate ID, shape, color, lab..."
+                      className="w-full pl-8 pr-8 py-1.5 border border-neutral-200 rounded-[5px] text-xs font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 cursor-pointer"
+                      >
+                        <FiX className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between sm:justify-end gap-3">
+                  <span className="text-[11px] font-sans text-black/75 whitespace-nowrap">
+                    <strong className="text-black font-semibold">
+                      {filteredDiamonds.length}
+                    </strong>{" "}
+                    of {catalogDiamonds.length} diamonds
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
+                    <HiOutlineArrowsUpDown className="w-3.5 h-3.5 text-black/70" />
+                    <select
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className="border border-neutral-200 rounded-[5px] px-2.5 py-1.5 text-[11px] font-sans text-black bg-white focus:outline-none focus:border-neutral-900 cursor-pointer"
+                    >
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                      <option value="carat-asc">Carat: Low to High</option>
+                      <option value="carat-desc">Carat: High to Low</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Active Filter Chips */}
+              {activeFilterCount > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {filters.origin !== "all" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFilters((p) => ({ ...p, origin: "all" }))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>
+                        Origin:{" "}
+                        {filters.origin === "labgrown"
+                          ? "Lab-Grown"
+                          : "Natural"}
+                      </span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  )}
+
+                  {filters.shapes.map((s) => (
+                    <button
+                      key={`chip-shape-${s}`}
+                      type="button"
+                      onClick={() => toggleArrayFilter("shapes", s)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>Shape: {s}</span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  ))}
+
+                  {(filters.priceMin !== "" || filters.priceMax !== "") && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFilters((p) => ({
+                          ...p,
+                          priceMin: "",
+                          priceMax: "",
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>
+                        HK${filters.priceMin || "0"} –{" "}
+                        {filters.priceMax ? `HK$${filters.priceMax}` : "Any"}
+                      </span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  )}
+
+                  {(filters.caratMin !== "" || filters.caratMax !== "") && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFilters((p) => ({
+                          ...p,
+                          caratMin: "",
+                          caratMax: "",
+                        }))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>
+                        Carat: {filters.caratMin || "0"} –{" "}
+                        {filters.caratMax || "Any"} ct
+                      </span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  )}
+
+                  {filters.colors.map((c) => (
+                    <button
+                      key={`chip-color-${c}`}
+                      type="button"
+                      onClick={() => toggleArrayFilter("colors", c)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>Color: {c}</span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  ))}
+
+                  {filters.clarities.map((c) => (
+                    <button
+                      key={`chip-clarity-${c}`}
+                      type="button"
+                      onClick={() => toggleArrayFilter("clarities", c)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>Clarity: {c}</span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  ))}
+
+                  {filters.labs.map((l) => (
+                    <button
+                      key={`chip-lab-${l}`}
+                      type="button"
+                      onClick={() => toggleArrayFilter("labs", l)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>Lab: {l}</span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  ))}
+
+                  {filters.location !== "All" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFilters((p) => ({ ...p, location: "All" }))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10.5px] font-sans text-neutral-700 hover:border-neutral-900 cursor-pointer"
+                    >
+                      <span>Location: {filters.location}</span>
+                      <FiX className="w-3 h-3 text-neutral-400" />
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="px-2 py-1 text-[10.5px] font-sans font-semibold text-[#9E6E58] hover:text-neutral-900 underline underline-offset-2 cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              )}
+
+              {/* Diamond Cards Grid */}
+              {filteredDiamonds.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                    {displayedDiamonds.map((diamond) => (
+                      <DiamondCard
+                        key={diamond.id}
+                        diamond={diamond}
+                        isCompared={compareIds.includes(diamond.id)}
+                        onToggleCompare={handleToggleCompare}
+                        onAppoint={(d) => {
+                          setAppointDiamond(d);
+                          setCustomInquiryOpen(true);
+                        }}
+                        onViewCertificate={(d) => setDetailDiamond(d)}
+                        onViewDetails={(d) => setDetailDiamond(d)}
+                      />
+                    ))}
+                  </div>
+                  {visibleCount < filteredDiamonds.length && (
+                    <div className="flex justify-center pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount((prev) => prev + 24)}
+                        className="px-6 py-2.5 bg-white border border-neutral-300 hover:border-black rounded-[5px] text-xs font-sans font-semibold uppercase tracking-wider text-black transition-colors cursor-pointer"
+                      >
+                        Load More Diamonds ({filteredDiamonds.length - visibleCount} remaining)
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="bg-white border border-neutral-200/80 rounded-[6px] py-16 px-6 text-center space-y-3">
+                  <p className="text-lg font-serif text-neutral-900">
+                    No matching diamonds found in current vault selection
+                  </p>
+                  <p className="text-xs font-sans text-neutral-500 max-w-md mx-auto">
+                    Try relaxing your carat, color, or clarity filters — or send
+                    us a custom sourcing request and our Hong Kong gemologists
+                    will source your exact stone within 24 hours.
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="px-4 py-2 border border-neutral-300 rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider text-neutral-800 hover:border-neutral-900 cursor-pointer"
+                    >
+                      Reset Filters
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppointDiamond(null);
+                        setCustomInquiryOpen(true);
+                      }}
+                      className="px-4 py-2 bg-neutral-900 text-white rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider hover:bg-neutral-800 cursor-pointer"
+                    >
+                      Request Custom Sourcing
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Sticky Compare Bar */}
+        {comparedDiamonds.length > 0 && (
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl bg-neutral-950 text-white rounded-[8px] shadow-2xl border border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 overflow-x-auto">
+              <span className="text-[10.5px] font-sans uppercase tracking-wider text-[#D8C7A8] font-semibold whitespace-nowrap">
+                Compare ({comparedDiamonds.length}/4)
+              </span>
+              <div className="flex items-center gap-1.5">
+                {comparedDiamonds.map((d) => (
+                  <div
+                    key={d.id}
+                    className="inline-flex items-center gap-1.5 bg-white/10 rounded-[4px] pl-1.5 pr-1 py-1 text-[10px] font-sans whitespace-nowrap"
+                  >
+                    <img
+                      src={d.image}
+                      alt={d.shape}
+                      className="w-4 h-4 object-contain"
+                    />
+                    <span>
+                      {d.carat.toFixed(2)}ct {d.color}/{d.clarity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCompare(d.id)}
+                      className="text-neutral-300 hover:text-white cursor-pointer"
+                    >
+                      <FiX className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setCompareIds([])}
+                className="text-[10.5px] font-sans text-neutral-400 hover:text-white cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(true)}
+                className="px-3.5 py-1.5 rounded-[5px] bg-white text-neutral-950 text-[10.5px] font-sans font-semibold uppercase tracking-wider hover:bg-[#D8C7A8] transition-colors cursor-pointer"
+              >
+                Compare Now
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Filter Drawer */}
+        {mobileFiltersOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+              onClick={() => setMobileFiltersOpen(false)}
+            />
+            <div className="relative z-10 w-[86%] max-w-sm bg-white h-full overflow-y-auto p-5 shadow-2xl flex flex-col">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                <div className="flex items-center gap-2">
+                  <FiSliders className="w-4 h-4 text-neutral-800" />
+                  <h2 className="text-xs font-sans font-bold uppercase tracking-[0.2em] text-neutral-900">
+                    Diamond Filters
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="p-1 text-neutral-500 hover:text-neutral-900 cursor-pointer"
+                >
+                  <FiX className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 py-2">{renderFilterPanelContent()}</div>
+
+              <div className="pt-3 border-t border-neutral-100 flex items-center gap-2.5 sticky bottom-0 bg-white">
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="flex-1 py-2.5 border border-neutral-300 rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider text-neutral-700 cursor-pointer"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen(false)}
+                  className="flex-1 py-2.5 bg-neutral-900 text-white rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider cursor-pointer"
+                >
+                  Show {filteredDiamonds.length} Stones
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Diamond Detail / Certificate Modal */}
+        {detailDiamond && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+            <div className="bg-white rounded-[8px] max-w-lg w-full overflow-hidden shadow-2xl border border-neutral-200">
+              <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-sans uppercase tracking-[0.2em] text-[#9E6E58] font-semibold">
+                    {detailDiamond.lab} Certified • {detailDiamond.certificate}
+                  </p>
+                  <h3 className="text-lg font-serif text-neutral-950">
+                    {detailDiamond.carat.toFixed(2)} ct {detailDiamond.shape}{" "}
+                    Diamond
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailDiamond(null)}
+                  className="p-1.5 text-neutral-400 hover:text-neutral-900 cursor-pointer"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-5">
+                <div className="flex flex-col sm:flex-row items-center gap-5">
+                  <div className="w-36 h-36 bg-[#FAF9F7] border border-neutral-100 rounded-[6px] flex items-center justify-center p-3 shrink-0">
+                    <img
+                      src={detailDiamond.image}
+                      alt={detailDiamond.shape}
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-xs font-sans flex-1 w-full">
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Origin
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        {detailDiamond.origin === "labgrown"
+                          ? "Lab-Grown"
+                          : "Natural Earth-Mined"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Price
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        HK${detailDiamond.priceHKD.toLocaleString("en-US")}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Color / Clarity
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        {detailDiamond.color} / {detailDiamond.clarity}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Cut / Polish / Sym
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        {detailDiamond.cut} / {detailDiamond.polish} /{" "}
+                        {detailDiamond.symmetry}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Table / Depth
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        {detailDiamond.tablePct} / {detailDiamond.depthPct}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-400 block text-[10px] uppercase">
+                        Measurements
+                      </span>
+                      <span className="font-semibold text-neutral-900">
+                        {detailDiamond.measurements}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {detailDiamond.notes && (
+                  <p className="text-xs font-sans text-neutral-600 bg-neutral-50 border border-neutral-100 rounded-[5px] p-3 leading-relaxed">
+                    {detailDiamond.notes}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-neutral-100">
+                  <button
+                    type="button"
+                    onClick={() => setDetailDiamond(null)}
+                    className="px-4 py-2 border border-neutral-200 rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider text-black cursor-pointer"
+                  >
+                    Close
+                  </button>
+                  <a
+                    href={`https://wa.me/85236934141?text=${encodeURIComponent(
+                      `Hello DN Diamonds, I would like to enquire about ${detailDiamond.id} (${detailDiamond.carat.toFixed(2)}ct ${detailDiamond.shape} ${detailDiamond.color}/${detailDiamond.clarity}, ${detailDiamond.lab} ${detailDiamond.certificate}, HK$${detailDiamond.priceHKD.toLocaleString("en-US")}).`,
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider inline-flex items-center gap-1.5"
+                  >
+                    <FaWhatsapp className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const chosen = detailDiamond;
+                      setDetailDiamond(null);
+                      setAppointDiamond(chosen);
+                      setCustomInquiryOpen(true);
+                    }}
+                    className="px-4 py-2 bg-neutral-900 text-white rounded-[5px] text-[11px] font-sans font-semibold uppercase tracking-wider hover:bg-neutral-800 cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <FiFileText className="w-3.5 h-3.5" />
+                    <span>Book Viewing / Appoint</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Compare Modal */}
+        {compareModalOpen && comparedDiamonds.length > 0 && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+            <div className="bg-white rounded-[8px] max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-neutral-200">
+              <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between sticky top-0 bg-white">
+                <h3 className="text-lg font-serif text-neutral-950">
+                  Side-by-Side Diamond Comparison
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCompareModalOpen(false)}
+                  className="p-1.5 text-neutral-400 hover:text-neutral-900 cursor-pointer"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="p-5 overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs font-sans">
+                  <thead>
+                    <tr className="border-b border-neutral-200">
+                      <th className="py-2 pr-4 text-neutral-400 uppercase text-[10px] tracking-wider">
+                        Attribute
+                      </th>
+                      {comparedDiamonds.map((d) => (
+                        <th key={d.id} className="py-2 px-3 text-center">
+                          <img
+                            src={d.image}
+                            alt={d.shape}
+                            className="w-16 h-16 object-contain mx-auto mb-1"
+                          />
+                          <span className="block font-semibold text-neutral-900">
+                            {d.id}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    {[
+                      ["Price", (d) => `HK$${d.priceHKD.toLocaleString("en-US")}`],
+                      ["Shape", (d) => d.shape],
+                      ["Carat", (d) => `${d.carat.toFixed(2)} ct`],
+                      ["Color", (d) => d.color],
+                      ["Clarity", (d) => d.clarity],
+                      ["Cut / Pol / Sym", (d) => `${d.cut} / ${d.polish} / ${d.symmetry}`],
+                      ["Fluorescence", (d) => d.fluorescence],
+                      ["Lab & Report", (d) => `${d.lab} (${d.certificate})`],
+                      ["Table / Depth", (d) => `${d.tablePct} / ${d.depthPct}`],
+                      ["Location", (d) => d.location],
+                    ].map(([label, getter]) => (
+                      <tr key={label}>
+                        <td className="py-2.5 pr-4 font-medium text-neutral-500">
+                          {label}
+                        </td>
+                        {comparedDiamonds.map((d) => (
+                          <td
+                            key={`${d.id}-${label}`}
+                            className="py-2.5 px-3 text-center font-medium text-neutral-900"
+                          >
+                            {getter(d)}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Appointment / Custom Inquiry Modal */}
+        {customInquiryOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+            <form
+              onSubmit={handleSubmitInquiry}
+              className="bg-white rounded-[8px] max-w-md w-full overflow-hidden shadow-2xl border border-neutral-200"
+            >
+              <div className="px-5 py-4 border-b border-neutral-100 flex items-center justify-between">
+                <div>
+                  <p className="text-[10px] font-sans uppercase tracking-[0.2em] text-[#9E6E58] font-semibold">
+                    {appointDiamond
+                      ? `Private Viewing • ${appointDiamond.id}`
+                      : "Bespoke Concierge"}
+                  </p>
+                  <h3 className="text-lg font-serif text-neutral-950">
+                    {appointDiamond
+                      ? `Appoint ${appointDiamond.carat.toFixed(2)} ct ${appointDiamond.shape}`
+                      : "Custom Diamond Sourcing"}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCustomInquiryOpen(false)}
+                  className="p-1.5 text-neutral-400 hover:text-neutral-900 cursor-pointer"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-3.5 text-xs font-sans">
+                {appointDiamond && (
+                  <div className="p-3 bg-[#FAF9F7] border border-neutral-200/70 rounded-[5px] flex items-center justify-between">
+                    <span>
+                      {appointDiamond.shape} • {appointDiamond.carat.toFixed(2)}ct •{" "}
+                      {appointDiamond.color} / {appointDiamond.clarity} •{" "}
+                      {appointDiamond.lab}
+                    </span>
+                    <span className="font-semibold text-neutral-900">
+                      HK${appointDiamond.priceHKD.toLocaleString("en-US")}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold mb-1">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={inquiryName}
+                    onChange={(e) => setInquiryName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full px-3 py-2 border border-neutral-200 rounded-[5px] focus:outline-none focus:border-neutral-900"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={inquiryEmail}
+                      onChange={(e) => setInquiryEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3 py-2 border border-neutral-200 rounded-[5px] focus:outline-none focus:border-neutral-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold mb-1">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      type="tel"
+                      value={inquiryPhone}
+                      onChange={(e) => setInquiryPhone(e.target.value)}
+                      placeholder="+852 ..."
+                      className="w-full px-3 py-2 border border-neutral-200 rounded-[5px] focus:outline-none focus:border-neutral-900"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] uppercase tracking-wider text-neutral-500 font-semibold mb-1">
+                    Preferred Viewing Date or Notes
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={inquiryNotes}
+                    onChange={(e) => setInquiryNotes(e.target.value)}
+                    placeholder="Preferred appointment time in Hong Kong Central or custom setting notes..."
+                    className="w-full px-3 py-2 border border-neutral-200 rounded-[5px] focus:outline-none focus:border-neutral-900"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-neutral-100">
+                  <button
+                    type="button"
+                    onClick={() => setCustomInquiryOpen(false)}
+                    className="px-4 py-2 border border-neutral-200 rounded-[5px] text-[11px] font-semibold uppercase tracking-wider text-neutral-700 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-5 py-2 bg-neutral-900 text-white rounded-[5px] text-[11px] font-semibold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+                  >
+                    {submitting ? "Sending..." : "Submit Request"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        )}
       </div>
     </Layout>
+  );
+}
+
+export default function DiamondProductPage() {
+  return (
+    <Suspense
+      fallback={
+        <Layout>
+          <div className="min-h-screen bg-[#FAF9F7] pt-28 pb-20 max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-0">
+            <div className="h-8 w-64 bg-neutral-200/70 rounded animate-pulse mb-4" />
+            <div className="h-96 bg-white border border-neutral-200/70 rounded-[6px] animate-pulse" />
+          </div>
+        </Layout>
+      }
+    >
+      <DiamondsCatalogContent />
+    </Suspense>
   );
 }

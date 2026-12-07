@@ -18,8 +18,14 @@ const SHAPES = [
 
 export default function ExploreDiamonds() {
   return (
-    <section className="py-14 sm:py-16 lg:py-20">
-      <div className="mx-auto max-w-[1760px] px-4 sm:px-8 lg:px-12 xl:px-16">
+    <section
+      id="section-explore-diamonds"
+      className="relative py-14 sm:py-16 lg:py-20 overflow-hidden"
+    >
+      {/* Subtle ambient background highlights */}
+      <div className="pointer-events-none absolute top-10 right-10 h-80 w-80 rounded-full bg-neutral-200/40 blur-3xl" />
+
+      <div className="relative z-10 mx-auto max-w-[1760px] px-4 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Left Column: Loose Diamond Art Image */}
           <div className="lg:col-span-5 flex justify-center w-full order-2 lg:order-1">
@@ -31,6 +37,15 @@ export default function ExploreDiamonds() {
               />
               {/* Ambient overlay */}
               <div className="absolute inset-0 bg-neutral-950/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+              {/* Frosted Glass Badge */}
+              <div className="absolute bottom-4 left-4 right-4 sm:right-auto bg-black/35 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2.5 text-white shadow-lg">
+                <span className="block text-[9px] font-sans font-bold tracking-[0.25em] uppercase text-white/80">
+                  GIA &amp; IGI Certified
+                </span>
+                <span className="block text-xs font-serif font-light tracking-wide text-white mt-0.5">
+                  Hand-Selected Loose Diamonds
+                </span>
+              </div>
             </div>
           </div>
 
@@ -51,8 +66,8 @@ export default function ExploreDiamonds() {
               </p>
             </div>
 
-            {/* Shape Icons Grid */}
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-y-6 gap-x-4 sm:gap-x-6 w-full pt-2">
+            {/* Shape Icons Grid inside Frosted Glass Surface */}
+            <div className="grid grid-cols-2 min-[420px]:grid-cols-5 gap-y-5 gap-x-3 sm:gap-y-6 sm:gap-x-6 w-full p-4 sm:p-6 rounded-2xl shadow-[0_8px_32px_rgba(18,18,18,0.04)]">
               {SHAPES.map((shape) => (
                 <Link
                   key={shape.name}
@@ -60,7 +75,7 @@ export default function ExploreDiamonds() {
                   className="group flex flex-col items-center justify-center space-y-2.5"
                 >
                   {/* Icon Container */}
-                  <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-white border border-neutral-200/80 shadow-2xs flex items-center justify-center transition-all duration-300 overflow-hidden group-hover:border-neutral-900 group-hover:shadow-md">
+                  <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-white/80 backdrop-blur-sm border border-neutral-200/70 shadow-2xs flex items-center justify-center transition-all duration-300 overflow-hidden group-hover:border-neutral-900 group-hover:bg-white group-hover:shadow-md">
                     <img
                       src={`/diamonds/${shape.file}`}
                       alt={`${shape.val} Cut Diamond`}

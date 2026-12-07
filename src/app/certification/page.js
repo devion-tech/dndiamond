@@ -4,34 +4,36 @@ import React, { useState } from "react";
 import Layout from "@/components/layout/Layout";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import Link from "next/link";
-import { FaCertificate, FaGem, FaGlobe, FaShieldAlt, FaPrint, FaSearch, FaCheckCircle } from "react-icons/fa";
+import { FaExternalLinkAlt, FaShieldAlt } from "react-icons/fa";
 
 const LABS = [
   {
     name: "GIA",
     title: "Gemological Institute of America",
     established: "1931",
-    location: "Carlsbad, California",
+    location: "Carlsbad · Hong Kong",
     badge: "Gold Standard",
-    desc: "The world's most trusted authority on natural diamonds. GIA created the famous 4Cs grading system (Carat, Color, Clarity, Cut) and maintains strict, uncompromising standards.",
+    verifyUrl: "https://www.gia.edu/report-check",
+    desc: "The world's foremost authority on natural diamonds. GIA created the 4Cs grading standard and operates an official laboratory in Central, Hong Kong.",
     points: [
-      "Microscopic laser inscriptions matching reports",
-      "Rigorous double-blind grading procedures",
-      "Strictest standards for cut symmetry and fire return"
-    ]
+      "Microscopic girdle laser inscriptions matching dossiers",
+      "Double-blind independent gemologist grading",
+      "Strictest benchmarks for cut proportions and fire",
+    ],
   },
   {
     name: "IGI",
     title: "International Gemological Institute",
     established: "1975",
-    location: "Antwerp, Belgium",
+    location: "Antwerp · Hong Kong",
     badge: "Global Leader",
-    desc: "The primary authority for certifying lab-grown diamonds and finished studded jewelry globally. Operates across major global trading hubs.",
+    verifyUrl: "https://www.igi.org/verify-your-report/",
+    desc: "A premier authority for certifying both natural and lab-grown diamonds, featuring detailed Hearts & Arrows and light-performance assessments.",
     points: [
-      "Advanced CVD & HPHT screening technology",
-      "Detailed finished-jewelry mapping dossiers",
-      "Fast, versatile international verification network"
-    ]
+      "Advanced CVD & HPHT growth-origin screening",
+      "Comprehensive finished-jewellery & loose dossiers",
+      "Instant global digital report verification",
+    ],
   },
   {
     name: "HRD Antwerp",
@@ -39,223 +41,210 @@ const LABS = [
     established: "1973",
     location: "Antwerp, Belgium",
     badge: "European Benchmark",
-    desc: "Europe's leading diamond authority. Highly respected by European courts and legacy design houses for high-security certificates and detailed fluorescence reports.",
+    verifyUrl: "https://my.hrdantwerp.com/",
+    desc: "Europe's leading diamond grading council, renowned by legacy maisons for tamper-proof security certificates and precision fluorescence mapping.",
     points: [
-      "Incorruptible high-security hologram grading cards",
-      "Advanced micro-text and UV-security structures",
-      "Deeply analytical fluorescence mapping metrics"
-    ]
-  }
+      "High-security micro-text and UV hologram dossiers",
+      "Strict European color and clarity calibration",
+      "Detailed fluorescence and proportion diagrams",
+    ],
+  },
+];
+
+const FOUR_CS = [
+  {
+    key: "cut",
+    title: "Cut",
+    subtitle: "The Architecture of Brilliance",
+    summary:
+      "Cut determines how effectively a diamond captures and returns light. Even a colorless, flawless stone appears dull if cut too shallow or too deep.",
+    scale: ["Ideal / 3EX", "Excellent", "Very Good", "Good", "Fair"],
+    highlight:
+      "We prioritize Triple Excellent (Cut, Polish & Symmetry) for maximum fire, brightness, and scintillation.",
+  },
+  {
+    key: "color",
+    title: "Color",
+    subtitle: "Graded D (Colorless) to Z",
+    summary:
+      "Color grading measures the absence of body hue under controlled gemological lighting. D–F are completely colorless; G–J offer exceptional near-colorless value.",
+    scale: [
+      "D – F (Colorless)",
+      "G – J (Near Colorless)",
+      "K – M (Faint)",
+      "Fancy Colors",
+    ],
+    highlight:
+      "Every stone is color-graded face-down against master comparison stones by independent laboratories.",
+  },
+  {
+    key: "clarity",
+    title: "Clarity",
+    subtitle: "Internal & Surface Purity",
+    summary:
+      "Evaluated at 10× magnification, clarity measures natural inclusions and external blemishes. Most stones graded VS2 or higher are completely eye-clean.",
+    scale: ["FL / IF", "VVS1 – VVS2", "VS1 – VS2", "SI1 – SI2"],
+    highlight:
+      "Our founders inspect each stone visually beyond the certificate to ensure zero distracting inclusions or cloudiness.",
+  },
+  {
+    key: "carat",
+    title: "Carat",
+    subtitle: "Precision Weight & Spread",
+    summary:
+      "One carat equals 0.20 grams (100 points). Two diamonds of identical carat weight can look noticeably different in size depending on cut proportions.",
+    scale: [
+      "0.50 – 0.99 ct",
+      "1.00 – 1.49 ct",
+      "1.50 – 2.49 ct",
+      "2.50 ct+",
+    ],
+    highlight:
+      "We evaluate millimeter spread alongside carat weight so you receive optimal visual presence for your budget.",
+  },
 ];
 
 export default function CertificationPage() {
-  const [reportNumber, setReportNumber] = useState("");
-  const [searchState, setSearchState] = useState("idle"); // idle, loading, success, error
-  const [mockResult, setMockResult] = useState(null);
-
-  const handleVerify = (e) => {
-    e.preventDefault();
-    if (!reportNumber.trim()) return;
-
-    setSearchState("loading");
-    
-    // Simulate API request to verification database
-    setTimeout(() => {
-      if (reportNumber.length < 5) {
-        setSearchState("error");
-      } else {
-        setMockResult({
-          reportNumber: reportNumber.toUpperCase().replace(/\s/g, ""),
-          type: "Natural Diamond",
-          shape: "Round Brilliant",
-          carat: "1.74 ct",
-          color: "D",
-          clarity: "FL (Flawless)",
-          cut: "Excellent",
-          polish: "Excellent",
-          symmetry: "Excellent",
-          fluorescence: "None",
-          date: "October 14, 2025"
-        });
-        setSearchState("success");
-      }
-    }, 1200);
-  };
+  const [activeC, setActiveC] = useState("cut");
+  const activeFourC = FOUR_CS.find((c) => c.key === activeC) || FOUR_CS[0];
 
   return (
     <Layout>
-      <div className="w-full bg-[#FAFAFA] text-[#121212] font-secondary selection:bg-[#121212]/10 selection:text-[#121212] overflow-x-hidden">
-        
+      <div className="w-full bg-[#FAFAFA] text-[#121212] font-sans selection:bg-[#121212]/10 selection:text-[#121212] overflow-x-hidden">
         {/* ==================================================
-            SECTION 1: HERO HEADER (Spacious & Refined)
+            SECTION 1: HERO HEADER
             ================================================== */}
-        <section className="relative py-10 sm:py-16 lg:py-24 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
-          <div className="max-w-4xl text-left space-y-6">
-            <AnimateOnScroll direction="up" delay={100}>
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-[1px] bg-neutral-900/30" />
-                <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase">
-                  Authenticity &amp; Trust
-                </span>
-              </div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.15] mt-4">
-                Gemological Certification
-              </h1>
-              <div className="w-16 h-[1px] bg-neutral-900/10 my-8" />
-              <p className="text-neutral-600 font-secondary font-light text-sm sm:text-base leading-relaxed max-w-2xl">
-                Every diamond selected by dn Diamonds holds certified credentials from the world&apos;s leading independent grading authorities, guaranteeing absolute truth in cut, color, clarity, and provenance.
-              </p>
-            </AnimateOnScroll>
-          </div>
-        </section>
+        <section className="relative py-14 sm:py-20 lg:py-28 px-4 sm:px-8 lg:px-16 bg-gradient-to-b from-[#F4F1EA] via-[#FAF9F6] to-[#FAFAFA] border-b border-neutral-200/70 overflow-hidden">
+          <div className="pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-white/80 blur-3xl" />
 
-        {/* ==================================================
-            SECTION 2: INTERACTIVE GIA REPORT CHECKER (Minimal luxury)
-            ================================================== */}
-        <section className="py-10 sm:py-16 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            
-            {/* Left side: Form input & Info */}
-            <div className="lg:col-span-5 space-y-6 text-left">
+          <div className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+            <div className="lg:col-span-8 text-left space-y-6">
               <AnimateOnScroll direction="up" delay={100}>
-                <span className="text-[10px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase block">
-                  Verification Console
-                </span>
-                <h2 className="text-3xl font-serif font-light text-neutral-950 tracking-wide mt-2">
-                  GIA Report Checker
-                </h2>
-                <p className="text-neutral-500 font-secondary font-light text-sm leading-relaxed mt-4">
-                  Enter your Gemological Institute of America (GIA) certificate number below to query our simulated database and view detailed verification specifications.
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-[1px] bg-neutral-900/30" />
+                  <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-500 uppercase">
+                    Authenticity &amp; Provenance
+                  </span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.12] mt-4">
+                  Gemological Certification
+                </h1>
+                <div className="w-16 h-[1px] bg-neutral-900/15 my-6" />
+                <p className="text-neutral-600 font-light text-sm sm:text-base leading-relaxed max-w-2xl">
+                  Every diamond curated by DNDIAMONDS is independently graded by
+                  the world&apos;s most respected gemological laboratories—delivering
+                  verified truth in cut, color, clarity, carat weight, and
+                  conflict-free origin.
                 </p>
-
-                {/* Search Form */}
-                <form onSubmit={handleVerify} className="mt-8 space-y-4 max-w-md">
-                  <div className="relative border border-neutral-200 hover:border-neutral-950 focus-within:border-neutral-950 rounded-sm bg-white transition-all duration-300">
-                    <input
-                      type="text"
-                      placeholder="e.g. GIA 214589632"
-                      value={reportNumber}
-                      onChange={(e) => setReportNumber(e.target.value)}
-                      className="w-full bg-transparent px-5 py-4 pl-12 pr-28 text-sm text-neutral-900 placeholder-neutral-300 focus:outline-none"
-                    />
-                    <FaSearch className="absolute left-4 top-4.5 text-neutral-300 text-sm" />
-                    <button
-                      type="submit"
-                      disabled={searchState === "loading"}
-                      className="absolute right-2 top-2 px-6 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white text-[10px] font-bold uppercase tracking-widest rounded-xs transition-colors disabled:opacity-50 cursor-pointer"
-                    >
-                      {searchState === "loading" ? "Searching..." : "Verify"}
-                    </button>
-                  </div>
-                </form>
-
-                {/* Status displays */}
-                {searchState === "loading" && (
-                  <div className="flex items-center gap-3 pt-6 text-neutral-500">
-                    <div className="w-4 h-4 border border-neutral-900/10 border-t-neutral-900 rounded-full animate-spin" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">Querying Global Laboratories...</span>
-                  </div>
-                )}
-
-                {searchState === "error" && (
-                  <div className="pt-6 text-left space-y-2">
-                    <span className="text-red-500 text-xs font-semibold uppercase tracking-wider block">No Matching Dossier Found</span>
-                    <p className="text-neutral-500 text-xs font-light max-w-sm">
-                      Please enter a valid report number containing 5 or more characters to match our simulated database.
-                    </p>
-                  </div>
-                )}
               </AnimateOnScroll>
             </div>
 
-            {/* Right side: Elegant physical GIA certificate mockup card */}
-            <div className="lg:col-span-7 w-full">
-              <AnimateOnScroll direction="up" delay={200}>
-                {searchState === "success" && mockResult ? (
-                  /* GIA Result Card - Luxury layout */
-                  <div className="border border-neutral-200/80 rounded-sm bg-white p-6 sm:p-10 text-left shadow-lg relative overflow-hidden animate-fade-in">
-                    
-                    {/* Top Watermark Diamond */}
-                    <div className="absolute top-0 right-0 w-28 h-28 bg-[#FAFAFA] rounded-bl-full flex items-center justify-center pointer-events-none">
-                      <FaGem className="text-neutral-100 text-2xl transform translate-x-4 -translate-y-4" />
-                    </div>
-
-                    {/* Report Header */}
-                    <div className="border-b border-neutral-150 pb-5 flex justify-between items-start">
-                      <div>
-                        <span className="text-[8px] font-sans font-bold tracking-[0.25em] uppercase text-neutral-400">Official Dossier Validation</span>
-                        <h3 className="font-serif text-2xl font-light text-neutral-950 mt-1">GIA Diamond Grading Report</h3>
-                      </div>
-                      <button 
-                        onClick={() => window.print()}
-                        className="p-2.5 border border-neutral-150 hover:border-neutral-950 hover:bg-neutral-50 rounded-sm text-neutral-400 hover:text-neutral-950 transition-all duration-300 cursor-pointer"
-                        title="Print Certificate"
-                      >
-                        <FaPrint size={13} />
-                      </button>
-                    </div>
-
-                    {/* Meta Info Grid */}
-                    <div className="grid grid-cols-2 gap-y-4 gap-x-8 text-xs py-6 border-b border-neutral-100">
-                      <div>
-                        <span className="text-neutral-400 uppercase tracking-widest text-[8px] font-bold block">GIA Report Number</span>
-                        <span className="font-mono text-sm font-semibold text-neutral-900 mt-1 block">{mockResult.reportNumber}</span>
-                      </div>
-                      <div>
-                        <span className="text-neutral-400 uppercase tracking-widest text-[8px] font-bold block">Date of Issue</span>
-                        <span className="text-sm font-medium text-neutral-900 mt-1 block">{mockResult.date}</span>
-                      </div>
-                      <div>
-                        <span className="text-neutral-400 uppercase tracking-widest text-[8px] font-bold block">Shape &amp; Cutting Style</span>
-                        <span className="text-sm font-medium text-neutral-900 mt-1 block">{mockResult.shape}</span>
-                      </div>
-                      <div>
-                        <span className="text-neutral-400 uppercase tracking-widest text-[8px] font-bold block">Carat Weight</span>
-                        <span className="text-sm font-semibold text-neutral-900 mt-1 block font-mono">{mockResult.carat}</span>
-                      </div>
-                    </div>
-
-                    {/* Grading Results Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
-                      <div className="p-3.5 bg-[#FAF9F6] rounded-xs border border-neutral-200/50">
-                        <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-bold block">Color Grade</span>
-                        <span className="text-base font-serif font-light text-neutral-950 mt-1 block">{mockResult.color}</span>
-                      </div>
-                      <div className="p-3.5 bg-[#FAF9F6] rounded-xs border border-neutral-200/50">
-                        <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-bold block">Clarity Grade</span>
-                        <span className="text-base font-serif font-light text-neutral-950 mt-1 block">{mockResult.clarity}</span>
-                      </div>
-                      <div className="p-3.5 bg-[#FAF9F6] rounded-xs border border-neutral-200/50">
-                        <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-bold block">Cut Grade</span>
-                        <span className="text-base font-serif font-light text-neutral-950 mt-1 block">{mockResult.cut}</span>
-                      </div>
-                      <div className="p-3.5 bg-[#FAF9F6] rounded-xs border border-neutral-200/50">
-                        <span className="text-[9px] uppercase tracking-wider text-neutral-400 font-bold block">Fluorescence</span>
-                        <span className="text-base font-serif font-light text-neutral-950 mt-1 block">{mockResult.fluorescence}</span>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Placeholder when no search has run */
-                  <div className="border border-dashed border-neutral-300 rounded-sm aspect-[16/10] sm:aspect-[16/11] lg:aspect-[4/3] flex flex-col items-center justify-center text-center p-8 bg-white/50">
-                    <FaCertificate className="text-neutral-300 text-4xl mb-4 animate-pulse" />
-                    <h3 className="font-serif text-lg font-light text-neutral-400">Verification Dossier Display</h3>
-                    <p className="text-neutral-400 text-xs max-w-xs mt-2 font-secondary">
-                      The GIA diamond dossier details will display here once verified. Try searching for a sample number (e.g. 21458).
-                    </p>
-                  </div>
-                )}
-              </AnimateOnScroll>
+            {/* Trust Badges */}
+            <div className="lg:col-span-4 flex flex-wrap lg:justify-end gap-2.5">
+              {[
+                "GIA · IGI · HRD",
+                "Laser Inscribed",
+                "KPCS Conflict-Free",
+                "Hong Kong Verified",
+              ].map((badge) => (
+                <span
+                  key={badge}
+                  className="px-4 py-2 rounded-full bg-white/75 backdrop-blur-md border border-neutral-200/80 text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-700 shadow-2xs"
+                >
+                  {badge}
+                </span>
+              ))}
             </div>
-            
           </div>
         </section>
 
         {/* ==================================================
-            SECTION 3: LABORATORY DIRECTORY (Minimal light grid)
+            SECTION 2: THE 4Cs & BEYOND (Interactive Diamond Grading Guide)
             ================================================== */}
-        <section className="py-10 sm:py-16 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
-          <div className="text-left max-w-3xl space-y-4 mb-16 sm:mb-24">
+        <section className="py-14 sm:py-20 px-4 sm:px-8 lg:px-16 bg-gradient-to-b from-[#FAF9F6] to-white border-b border-neutral-200/70">
+          <div className="max-w-[1600px] mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div className="text-left space-y-2">
+                <span className="text-[10px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase block">
+                  Gemological Standard
+                </span>
+                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide">
+                  Understanding the 4Cs
+                </h2>
+              </div>
+
+              {/* Interactive 4Cs Pill Tabs */}
+              <div className="inline-flex flex-wrap p-1 rounded-full bg-white border border-neutral-200/80 shadow-2xs gap-1">
+                {FOUR_CS.map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setActiveC(item.key)}
+                    className={`px-5 py-2 rounded-full text-[11px] font-bold tracking-[0.2em] uppercase transition-all cursor-pointer ${
+                      activeC === item.key
+                        ? "bg-neutral-950 text-white shadow-xs"
+                        : "text-neutral-500 hover:text-neutral-900"
+                    }`}
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Active 4C Detail Card */}
+            <div className="bg-white/80 backdrop-blur-md border border-neutral-200/80 rounded-2xl p-6 sm:p-10 lg:p-12 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
+              <div className="lg:col-span-7 space-y-4">
+                <span className="text-[10px] font-bold tracking-[0.25em] text-neutral-400 uppercase block">
+                  {activeFourC.subtitle}
+                </span>
+                <h3 className="text-3xl sm:text-4xl font-serif font-light text-neutral-950">
+                  {activeFourC.title}
+                </h3>
+                <p className="text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
+                  {activeFourC.summary}
+                </p>
+                <div className="pt-2 flex items-start gap-2.5 text-xs text-neutral-700 bg-[#FAF9F6] border border-neutral-200/60 rounded-xl p-4">
+                  <FaShieldAlt className="text-neutral-800 mt-0.5 shrink-0" />
+                  <span className="font-light leading-relaxed">
+                    <strong className="font-medium text-neutral-900">
+                      DNDIAMONDS Standard:
+                    </strong>{" "}
+                    {activeFourC.highlight}
+                  </span>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 space-y-3">
+                <span className="text-[10px] font-bold tracking-[0.25em] text-neutral-400 uppercase block">
+                  Grading Spectrum
+                </span>
+                <div className="space-y-2.5">
+                  {activeFourC.scale.map((grade, i) => (
+                    <div
+                      key={grade}
+                      className={`flex items-center justify-between px-4 py-3 rounded-xl border text-xs ${
+                        i === 0
+                          ? "bg-neutral-950 text-white border-neutral-950 font-medium"
+                          : "bg-[#FAF9F6] text-neutral-700 border-neutral-200/70 font-light"
+                      }`}
+                    >
+                      <span className="tracking-wide">{grade}</span>
+                      <span className="text-[10px] uppercase tracking-widest opacity-70">
+                        {i === 0 ? "Top Tier" : `Tier 0${i + 1}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ==================================================
+            SECTION 3: LABORATORY AUTHORITIES
+            ================================================== */}
+        <section className="py-14 sm:py-20 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-200/70">
+          <div className="text-left max-w-3xl space-y-4 mb-12 sm:mb-16">
             <AnimateOnScroll direction="up" delay={100}>
               <span className="text-[10px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
                 Independent Verification
@@ -263,42 +252,63 @@ export default function CertificationPage() {
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide mt-3">
                 Laboratory Authorities
               </h2>
-              <div className="w-16 h-[1px] bg-neutral-900/10 my-6" />
-              <p className="text-neutral-600 font-secondary font-light text-sm sm:text-base leading-relaxed">
-                We guarantee absolute transparency. dn Diamonds does not self-grade; all gemstones are dispatched to independent global gemological authorities to undergo rigorous physical testing before setting.
+              <div className="w-16 h-[1px] bg-neutral-900/15 my-6" />
+              <p className="text-neutral-600 font-light text-sm sm:text-base leading-relaxed">
+                DNDIAMONDS never self-grades. Every diamond is evaluated by
+                independent international gemological laboratories before
+                entering our Hong Kong vault.
               </p>
             </AnimateOnScroll>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
             {LABS.map((lab, idx) => (
-              <AnimateOnScroll key={lab.name} direction="up" delay={100 + idx * 100} duration={800}>
-                <div className="bg-white border border-neutral-200 rounded-sm p-8 shadow-xs flex flex-col justify-between h-full hover:shadow-lg hover:border-neutral-950 transition-all duration-500 text-left group">
+              <AnimateOnScroll
+                key={lab.name}
+                direction="up"
+                delay={100 + idx * 100}
+                duration={800}
+              >
+                <div className="bg-white border border-neutral-200/90 rounded-2xl p-8 shadow-xs flex flex-col justify-between h-full hover:shadow-lg hover:border-neutral-900 transition-all duration-500 text-left group">
                   <div className="space-y-4">
                     <div className="flex justify-between items-center border-b border-neutral-100 pb-4">
-                      <h3 className="font-serif text-2xl text-neutral-950 font-light uppercase tracking-wide group-hover:text-rose-950 transition-colors">
+                      <h3 className="font-serif text-2xl text-neutral-950 font-light uppercase tracking-wide">
                         {lab.name}
                       </h3>
-                      <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest bg-[#F8F9FA] border border-neutral-150 px-2.5 py-1 rounded-sm">
+                      <span className="text-[9px] font-bold text-neutral-600 uppercase tracking-widest bg-[#F8F9FA] border border-neutral-200/70 px-2.5 py-1 rounded-full">
                         {lab.badge}
                       </span>
                     </div>
-                    <h4 className="text-[10px] font-bold text-neutral-800 tracking-wider uppercase font-sans">{lab.title}</h4>
+                    <h4 className="text-[10px] font-bold text-neutral-800 tracking-wider uppercase font-sans">
+                      {lab.title}
+                    </h4>
                     <p className="text-xs text-neutral-500 leading-relaxed font-light">
                       {lab.desc}
                     </p>
-                    <ul className="text-[10px] text-[#121212] space-y-2 pt-4 border-t border-neutral-100">
+                    <ul className="text-[11px] text-[#121212] space-y-2.5 pt-4 border-t border-neutral-100">
                       {lab.points.map((pt, pidx) => (
-                        <li key={pidx} className="flex items-center gap-2.5">
-                          <span className="h-1 w-1 bg-neutral-900 rounded-full shrink-0"></span>
-                          {pt}
+                        <li key={pidx} className="flex items-start gap-2.5">
+                          <span className="h-1.5 w-1.5 bg-neutral-900 rounded-full shrink-0 mt-1.5" />
+                          <span className="font-light text-neutral-700">
+                            {pt}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   </div>
-                  <div className="pt-4 border-t border-neutral-100 text-[9px] font-mono text-neutral-400 flex justify-between items-center mt-8">
-                    <span>EST. {lab.established}</span>
-                    <span>{lab.location}</span>
+                  <div className="pt-5 border-t border-neutral-100 mt-8 flex justify-between items-center text-[10px] font-mono text-neutral-400">
+                    <span>
+                      EST. {lab.established} · {lab.location}
+                    </span>
+                    <a
+                      href={lab.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-neutral-800 hover:text-black font-sans font-semibold uppercase tracking-wider"
+                    >
+                      <span>Portal</span>
+                      <FaExternalLinkAlt size={8} />
+                    </a>
                   </div>
                 </div>
               </AnimateOnScroll>
@@ -309,26 +319,34 @@ export default function CertificationPage() {
         {/* ==================================================
             SECTION 4: ETHICAL ORIGIN & COMPLIANCE
             ================================================== */}
-        <section className="py-10 sm:py-16 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
+        <section className="py-14 sm:py-20 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-200/70">
           <AnimateOnScroll direction="up" delay={150}>
-            <div className="bg-neutral-950 text-white rounded-sm p-8 sm:p-12 md:p-16 shadow-lg text-left flex flex-col lg:flex-row items-start lg:items-center justify-between gap-12">
-              <div className="space-y-4 max-w-3xl">
-                <span className="text-[9px] font-bold tracking-[0.25em] text-neutral-400 uppercase block">
+            <div className="relative bg-[#0B0B0B] text-white rounded-2xl p-8 sm:p-12 md:p-16 shadow-xl text-left flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10 overflow-hidden">
+              <div className="pointer-events-none absolute -top-20 right-1/4 h-72 w-72 rounded-full bg-white/[0.04] blur-3xl" />
+
+              <div className="relative z-10 space-y-4 max-w-3xl">
+                <span className="text-[10px] font-bold tracking-[0.25em] text-neutral-400 uppercase block">
                   Ethical Sourcing &amp; Compliance
                 </span>
                 <h3 className="text-2xl sm:text-4xl font-serif font-light tracking-wide text-white leading-tight">
                   Kimberley Process (KPCS) <br />
-                  <span className="italic">&amp; Responsible Sourcing</span>
+                  <span className="italic text-neutral-300">
+                    &amp; Responsible Sourcing
+                  </span>
                 </h3>
                 <p className="text-neutral-300 text-xs sm:text-sm font-light leading-relaxed">
-                  Beyond individual laboratory grading certificates, every diamond sourced by dn Diamonds adheres strictly to the United Nations-backed Kimberley Process Certification Scheme (KPCS). We guarantee zero conflict origin, ethical fair-labor mining practices, and transparent chain-of-custody documentation. We hallmark all mountings with 100% recycled 18K gold and platinum certifications.
+                  Beyond laboratory grading certificates, every natural diamond
+                  sourced by DNDIAMONDS adheres strictly to the United
+                  Nations-backed Kimberley Process Certification Scheme (KPCS).
+                  We guarantee 100% conflict-free provenance and transparent
+                  chain-of-custody documentation.
                 </p>
               </div>
-              <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto">
-                <span className="px-5 py-3.5 bg-white/5 border border-white/10 rounded-sm text-[10px] font-bold tracking-widest uppercase text-neutral-200 text-center">
+              <div className="relative z-10 shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto">
+                <span className="px-6 py-3.5 bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-xl text-[10px] font-bold tracking-widest uppercase text-neutral-100 text-center">
                   ✓ 100% Conflict-Free
                 </span>
-                <span className="px-5 py-3.5 bg-white/5 border border-white/10 rounded-sm text-[10px] font-bold tracking-widest uppercase text-neutral-200 text-center">
+                <span className="px-6 py-3.5 bg-white/[0.06] backdrop-blur-md border border-white/15 rounded-xl text-[10px] font-bold tracking-widest uppercase text-neutral-100 text-center">
                   ✓ RJC Certified Sourcing
                 </span>
               </div>
@@ -337,38 +355,39 @@ export default function CertificationPage() {
         </section>
 
         {/* ==================================================
-            SECTION 5: SHOWROOM CONSULTATION CTA (Elegant Minimal)
+            SECTION 5: SHOWROOM CONSULTATION CTA
             ================================================== */}
-        <section className="bg-white py-12 sm:py-20 text-center relative overflow-hidden">
+        <section className="bg-white py-14 sm:py-24 text-center relative overflow-hidden">
           <div className="relative z-10 max-w-3xl mx-auto px-6 space-y-6 sm:space-y-8">
             <AnimateOnScroll direction="up" delay={100}>
               <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase block">
-                Atelier Services
+                Hong Kong Showroom
               </span>
               <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-neutral-950 leading-tight mt-3">
-                Review Certificates in Person
+                Inspect Certificates in Person
               </h2>
-              <div className="w-16 h-[1px] bg-neutral-900/10 mx-auto my-6" />
-              <p className="text-neutral-500 font-secondary font-light text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
-                Schedule a consultation at our Central flagship showroom to inspect GIA laser inscriptions under microscopic zoom and review grading certificates before finalizing your commission.
+              <div className="w-16 h-[1px] bg-neutral-900/15 mx-auto my-6" />
+              <p className="text-neutral-500 font-light text-sm sm:text-base leading-relaxed max-w-xl mx-auto">
+                Schedule a private viewing in Tsim Sha Tsui, Hong Kong to inspect
+                GIA laser inscriptions under 10×–40× magnification and review
+                original grading dossiers before purchasing.
               </p>
 
               <div className="pt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4 w-full max-w-md sm:max-w-none mx-auto">
                 <Link href="/contact" className="w-full sm:w-auto">
-                  <button className="w-full sm:w-auto px-10 py-4 bg-neutral-950 text-white border border-neutral-950 text-xs font-bold uppercase tracking-[0.25em] hover:bg-neutral-900 transition-colors cursor-pointer focus:outline-none rounded-sm shadow-md active:scale-98 text-center">
-                    Reserve Private Consultation
+                  <button className="w-full sm:w-auto px-10 py-4 bg-neutral-950 text-white border border-neutral-950 text-xs font-bold uppercase tracking-[0.25em] hover:bg-neutral-800 transition-colors cursor-pointer focus:outline-none rounded-xl shadow-md text-center">
+                    Book Private Viewing
                   </button>
                 </Link>
-                <Link href="/bespoke" className="w-full sm:w-auto">
-                  <button className="w-full sm:w-auto px-10 py-4 border border-neutral-900 bg-transparent text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer focus:outline-none rounded-sm active:scale-98 text-center">
-                    Explore Bespoke Custom
+                <Link href="/diamonds" className="w-full sm:w-auto">
+                  <button className="w-full sm:w-auto px-10 py-4 border border-neutral-900 bg-transparent text-neutral-950 text-xs font-bold uppercase tracking-[0.25em] hover:bg-neutral-950 hover:text-white transition-colors cursor-pointer focus:outline-none rounded-xl text-center">
+                    Explore Diamonds
                   </button>
                 </Link>
               </div>
             </AnimateOnScroll>
           </div>
         </section>
-
       </div>
     </Layout>
   );

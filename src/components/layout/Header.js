@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCategories } from "@/redux/categorySlice";
 import {
@@ -41,6 +41,8 @@ function getDisplayCategoryName(apiName) {
 
 export default function Header({ onOpenCart, onOpenWishlist }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const dispatch = useDispatch();
   const { items: apiCategories } = useSelector((state) => state.categories);
   const {
@@ -64,8 +66,15 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
   const categoriesList = apiCategories || [];
 
   const [mounted, setMounted] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     setMounted(true);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -220,10 +229,27 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
     }
   };
 
+  const isTransparentHero =
+    isHome && !scrolled && !isJewelryHovered && !isAboutHovered && !mobileMenuOpen;
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b border-neutral-100 font-sans">
+    <header
+      className={`${
+        isHome ? "fixed top-0 left-0 right-0" : "sticky top-0"
+      } z-50 w-full font-sans transition-all duration-300 ${
+        isTransparentHero
+          ? "bg-black/25 backdrop-blur-xl border-b border-white/15 text-white"
+          : "bg-white/80 backdrop-blur-xl border-b border-neutral-200/60 text-neutral-900 shadow-2xs"
+      }`}
+    >
       {promoVisible && (
-        <div className="w-full bg-[#0E0E0E] text-white text-center py-2.5 px-4 text-[10px] sm:text-xs font-light tracking-wide relative flex items-center justify-center z-50">
+        <div
+          className={`w-full text-white text-center py-2.5 px-9 sm:px-10 text-[10px] sm:text-xs font-light tracking-wide relative flex items-center justify-center z-50 transition-colors duration-300 ${
+            isTransparentHero
+              ? "bg-black/35 backdrop-blur-md border-b border-white/10"
+              : "bg-[#0E0E0E]"
+          }`}
+        >
           <span>
             Exclusive offer for new customers: enjoy a 20% discount on your
             first purchase.
@@ -243,7 +269,11 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1 sm:p-2 text-neutral-700 hover:text-neutral-900 md:hidden focus:outline-none cursor-pointer"
+            className={`p-1 sm:p-2 md:hidden focus:outline-none cursor-pointer transition-colors ${
+              isTransparentHero
+                ? "text-white hover:text-white/80"
+                : "text-neutral-700 hover:text-neutral-900"
+            }`}
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
@@ -256,19 +286,26 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-all duration-300 cursor-pointer">
+              <button
+                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+                  isTransparentHero
+                    ? "text-white/90 hover:text-white"
+                    : "text-neutral-800 hover:text-neutral-950"
+                }`}
+              >
                 <span>Jewelry</span>
                 <FaChevronDown
                   size={7}
-                  className={`text-neutral-400 transition-transform duration-300 ${isJewelryHovered ? "rotate-180" : ""
-                    }`}
+                  className={`transition-transform duration-300 ${
+                    isTransparentHero ? "text-white/70" : "text-neutral-400"
+                  } ${isJewelryHovered ? "rotate-180" : ""}`}
                 />
               </button>
 
               {/* Mega Menu Container */}
               <div
                 className={`absolute left-4 right-4 top-full ${isJewelryHovered ? "flex" : "hidden"
-                  } flex-col bg-white border border-neutral-100 rounded-sm p-8 shadow-xl animate-fade-in z-50 text-left cursor-default`}
+                  } flex-col bg-white/95 backdrop-blur-xl border border-neutral-100 rounded-sm p-8 shadow-xl animate-fade-in z-50 text-left cursor-default text-neutral-900`}
               >
                 {/* Tabs Selector */}
                 <div className="flex justify-center border-b border-neutral-100 pb-4 mb-6 gap-8 w-full">
@@ -329,7 +366,11 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
             {/* Diamond */}
             <Link
               href="/diamonds"
-              className="text-[11px] sm:text-xs xl:text-xs font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-colors"
+              className={`text-[11px] sm:text-xs xl:text-xs font-medium tracking-widest uppercase transition-colors ${
+                isTransparentHero
+                  ? "text-white/90 hover:text-white"
+                  : "text-neutral-800 hover:text-neutral-950"
+              }`}
             >
               Diamond
             </Link>
@@ -340,17 +381,24 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               onMouseEnter={handleAboutMouseEnter}
               onMouseLeave={handleAboutMouseLeave}
             >
-              <button className="flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-all duration-300 cursor-pointer">
+              <button
+                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 cursor-pointer ${
+                  isTransparentHero
+                    ? "text-white/90 hover:text-white"
+                    : "text-neutral-800 hover:text-neutral-950"
+                }`}
+              >
                 <span>About</span>
                 <FaChevronDown
                   size={7}
-                  className={`text-neutral-400 transition-transform duration-300 ${isAboutHovered ? "rotate-180" : ""
-                    }`}
+                  className={`transition-transform duration-300 ${
+                    isTransparentHero ? "text-white/70" : "text-neutral-400"
+                  } ${isAboutHovered ? "rotate-180" : ""}`}
                 />
               </button>
 
               <div
-                className={`absolute left-1/2 -translate-x-1/2 top-full w-44 bg-white border border-neutral-100 p-3.5 shadow-lg animate-fade-in z-50 text-left rounded-sm ${isAboutHovered ? "block" : "hidden"
+                className={`absolute left-1/2 -translate-x-1/2 top-full w-44 bg-white/95 backdrop-blur-xl border border-neutral-100 p-3.5 shadow-lg animate-fade-in z-50 text-left rounded-sm text-neutral-900 ${isAboutHovered ? "block" : "hidden"
                   }`}
               >
                 <ul className="space-y-2.5 text-[10px] sm:text-[11px] font-medium tracking-wider text-neutral-700 uppercase">
@@ -391,7 +439,13 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
         {/* Center: Brand Logo Text */}
         <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
           <Link href="/">
-            <span className="text-[10px] min-[375px]:text-xs sm:text-lg md:text-2xl font-light tracking-[0.1em] sm:tracking-[0.3em] pl-[0.1em] sm:pl-[0.3em] text-neutral-900 hover:text-neutral-700 transition-colors uppercase block select-none">
+            <span
+              className={`text-[10px] min-[375px]:text-xs sm:text-lg md:text-2xl font-light tracking-[0.1em] sm:tracking-[0.3em] pl-[0.1em] sm:pl-[0.3em] transition-colors uppercase block select-none ${
+                isTransparentHero
+                  ? "text-white hover:text-white/80"
+                  : "text-neutral-900 hover:text-neutral-700"
+              }`}
+            >
               DNDIAMONDS
             </span>
           </Link>
@@ -399,17 +453,29 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
 
         <div className="flex items-center gap-1 sm:gap-2.5 md:gap-3">
           {/* Search Bar */}
-          <div className="hidden sm:flex items-center border-b border-neutral-200 py-1 mr-2">
+          <div
+            className={`hidden sm:flex items-center border-b py-1 mr-2 transition-colors ${
+              isTransparentHero ? "border-white/30" : "border-neutral-200"
+            }`}
+          >
             <input
               type="text"
               placeholder="Search"
               onClick={() => setSearchOpen(true)}
-              className="bg-transparent text-xs xl:text-sm w-36 transition-all duration-300 focus:outline-none text-neutral-800 placeholder-neutral-400 font-light"
+              className={`bg-transparent text-xs xl:text-sm w-36 transition-all duration-300 focus:outline-none font-light ${
+                isTransparentHero
+                  ? "text-white placeholder-white/70"
+                  : "text-neutral-800 placeholder-neutral-400"
+              }`}
               readOnly
             />
             <button
               onClick={() => setSearchOpen(true)}
-              className="text-neutral-500 hover:text-neutral-800 cursor-pointer"
+              className={`cursor-pointer transition-colors ${
+                isTransparentHero
+                  ? "text-white/80 hover:text-white"
+                  : "text-neutral-500 hover:text-neutral-800"
+              }`}
               aria-label="Search Catalog"
             >
               <FaSearch size={12} />
@@ -418,7 +484,11 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
 
           <button
             onClick={() => setSearchOpen(true)}
-            className="sm:hidden p-1 text-neutral-700 hover:text-neutral-900 cursor-pointer"
+            className={`sm:hidden p-1 cursor-pointer transition-colors ${
+              isTransparentHero
+                ? "text-white hover:text-white/80"
+                : "text-neutral-700 hover:text-neutral-900"
+            }`}
             aria-label="Search Catalog"
           >
             <FaSearch size={14} />
@@ -427,12 +497,22 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* 1. Cart */}
           <button
             onClick={onOpenCart}
-            className="relative p-1.5 sm:p-2.5 flex items-center justify-center text-neutral-700 hover:text-neutral-900 transition-colors cursor-pointer shrink-0"
+            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+              isTransparentHero
+                ? "text-white/90 hover:text-white"
+                : "text-neutral-700 hover:text-neutral-900"
+            }`}
             aria-label="View Cart"
           >
             <FaShoppingBag size={16} className="shrink-0" />
             {cart?.items?.length > 0 && (
-              <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neutral-900 text-[8px] font-medium text-white shadow-xs">
+              <span
+                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${
+                  isTransparentHero
+                    ? "bg-white text-neutral-900"
+                    : "bg-neutral-900 text-white"
+                }`}
+              >
                 {totalItems}
               </span>
             )}
@@ -441,12 +521,22 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* 2. Wishlist */}
           <button
             onClick={onOpenWishlist}
-            className="relative p-1.5 sm:p-2.5 flex items-center justify-center text-neutral-700 hover:text-neutral-900 transition-colors cursor-pointer shrink-0"
+            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+              isTransparentHero
+                ? "text-white/90 hover:text-white"
+                : "text-neutral-700 hover:text-neutral-900"
+            }`}
             aria-label="View Wishlist"
           >
             <FaHeart size={16} className="shrink-0" />
             {wishlistTotal > 0 && (
-              <span className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neutral-900 text-[8px] font-medium text-white shadow-xs">
+              <span
+                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${
+                  isTransparentHero
+                    ? "bg-white text-neutral-900"
+                    : "bg-neutral-900 text-white"
+                }`}
+              >
                 {wishlistTotal}
               </span>
             )}
@@ -464,15 +554,27 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                   openModal();
                 }
               }}
-              className="p-2 text-neutral-700 hover:text-neutral-900 transition-colors cursor-pointer"
+              className={`p-2 transition-colors cursor-pointer ${
+                isTransparentHero
+                  ? "text-white/90 hover:text-white"
+                  : "text-neutral-700 hover:text-neutral-900"
+              }`}
               aria-label="Account Menu"
             >
               <FaUser
                 size={14}
-                className={user ? "text-neutral-955" : "text-neutral-400"}
+                className={
+                  isTransparentHero
+                    ? user
+                      ? "text-white"
+                      : "text-white/80"
+                    : user
+                      ? "text-neutral-955"
+                      : "text-neutral-400"
+                }
               />
             </button>
-            <div className="absolute right-0 top-full hidden group-hover:block w-52 bg-white border border-neutral-100 rounded-sm p-3 shadow-md animate-fade-in z-50">
+            <div className="absolute right-0 top-full hidden group-hover:block w-52 bg-white/95 backdrop-blur-xl border border-neutral-100 rounded-sm p-3 shadow-md animate-fade-in z-50 text-neutral-900">
               {user ? (
                 <>
                   <div className="px-2 py-1.5 border-b border-neutral-100 mb-2 text-left">
@@ -553,17 +655,28 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {mounted && (
             <div className="relative group hidden md:block">
               <button
-                className="flex items-center gap-0.5 p-2 text-neutral-700 hover:text-neutral-900 transition-colors text-[10px] lg:text-xs xl:text-sm font-medium tracking-wider uppercase cursor-pointer"
+                className={`flex items-center gap-0.5 p-2 transition-colors text-[10px] lg:text-xs xl:text-sm font-medium tracking-wider uppercase cursor-pointer ${
+                  isTransparentHero
+                    ? "text-white/90 hover:text-white"
+                    : "text-neutral-700 hover:text-neutral-900"
+                }`}
                 aria-label="Country Selector"
               >
-                <FaMapMarkerAlt size={11} className="text-neutral-500 mr-0.5" />
+                <FaMapMarkerAlt
+                  size={11}
+                  className={`mr-0.5 ${
+                    isTransparentHero ? "text-white/80" : "text-neutral-500"
+                  }`}
+                />
                 <span>{region}</span>
                 <FaChevronDown
                   size={5}
-                  className="text-neutral-400 group-hover:rotate-180 transition-transform duration-300 ml-0.5"
+                  className={`group-hover:rotate-180 transition-transform duration-300 ml-0.5 ${
+                    isTransparentHero ? "text-white/70" : "text-neutral-400"
+                  }`}
                 />
               </button>
-              <div className="absolute right-0 top-full hidden group-hover:block w-44 bg-white border border-neutral-100 rounded-sm p-1.5 shadow-md animate-fade-in z-50">
+              <div className="absolute right-0 top-full hidden group-hover:block w-44 bg-white/95 backdrop-blur-xl border border-neutral-100 rounded-sm p-1.5 shadow-md animate-fade-in z-50 text-neutral-900">
                 <div className="px-3 py-1 border-b border-neutral-100 mb-1 text-[8px] lg:text-[9px] xl:text-[10px] text-neutral-400 font-medium uppercase tracking-wider">
                   Country Selector
                 </div>

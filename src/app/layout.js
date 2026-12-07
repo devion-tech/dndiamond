@@ -2,6 +2,7 @@ import { Cormorant_Garamond, Instrument_Sans, Instrument_Serif, Karla, Lexend, M
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
 import ReduxProvider from "@/redux/ReduxProvider";
+import SmoothScroll from "@/components/ui/SmoothScroll";
 import { Toaster } from "react-hot-toast";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -90,6 +91,7 @@ export default function RootLayout({ children }) {
       <body className="min-h-full bg-slate-background text-primary font-sans flex flex-col">
         <ReduxProvider>
           <StoreProvider>
+            <SmoothScroll />
             <Toaster
               position="top-right"
               toastOptions={{

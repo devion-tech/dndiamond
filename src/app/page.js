@@ -6,6 +6,8 @@ import Layout from "@/components/layout/Layout";
 import { useStore } from "@/context/StoreContext";
 import CategoryCarousel from "@/components/ui/CategoryCarousel";
 import ExploreDiamonds from "@/components/ui/ExploreDiamonds";
+import DiamondStatement from "@/components/ui/DiamondStatement";
+import IsolatedHeroRing from "@/components/ui/IsolatedHeroRing";
 import ProductCard from "@/components/ui/ProductCard";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,7 +75,6 @@ function BestSellersGrid() {
   const { bestProducts } = useSelector((state) => state.landing);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
-  const [swiperInitialized, setSwiperInitialized] = useState(false);
 
   if (!bestProducts || bestProducts.length === 0) return null;
 
@@ -119,12 +120,9 @@ function BestSellersGrid() {
         <div className="relative w-full">
           <Swiper
             modules={[Navigation, Autoplay]}
-            onInit={(swiper) => {
+            onBeforeInit={(swiper) => {
               swiper.params.navigation.prevEl = prevRef.current;
               swiper.params.navigation.nextEl = nextRef.current;
-              swiper.navigation.init();
-              swiper.navigation.update();
-              setSwiperInitialized(true);
             }}
             spaceBetween={20}
             slidesPerView={2}
@@ -178,8 +176,12 @@ function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="w-full bg-[#FAFAFA] border-y border-neutral-100 py-16 lg:py-24 px-4 sm:px-8 lg:px-16">
-      <div className="mx-auto max-w-[1200px]">
+    <section className="relative w-full bg-gradient-to-b from-[#FAFAFA] via-[#F3F1EC] to-[#FAFAFA] border-y border-neutral-100 py-16 lg:py-24 px-4 sm:px-8 lg:px-16 overflow-hidden">
+      {/* Subtle ambient glow for glassmorphism depth */}
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-neutral-200/50 blur-3xl" />
+
+      <div className="relative z-10 mx-auto max-w-[1200px]">
         <div className="text-center space-y-3 mb-12">
           <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
             Frequently Asked Questions
@@ -195,7 +197,7 @@ function FAQSection() {
             return (
               <div
                 key={idx}
-                className="bg-white border border-neutral-200/80 rounded-xl overflow-hidden shadow-2xs transition-all duration-300"
+                className="bg-white/70 backdrop-blur-md border border-white/90 rounded-xl overflow-hidden shadow-[0_8px_30px_rgba(18,18,18,0.04)] transition-all duration-300 hover:bg-white/85"
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
@@ -211,7 +213,7 @@ function FAQSection() {
                   </span>
                 </button>
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-0 border-t border-neutral-100/60 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
+                  <div className="px-5 sm:px-6 pb-6 pt-3 border-t border-neutral-200/50 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
                     {item.answer}
                   </div>
                 )}
@@ -226,28 +228,29 @@ function FAQSection() {
 
 function GoldShowcaseSection() {
   return (
-    <section className="w-full bg-[#F5F2EB] lg:bg-transparent overflow-hidden my-6 sm:my-10 px-4 sm:px-8 lg:px-0">
-      <div className="mx-auto w-full max-w-[1760px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl bg-[#F5F2EB] overflow-hidden">
-        {/* Left Column: Text Content */}
-        <div className="flex flex-col justify-center items-start px-6 sm:px-12 md:px-20 lg:px-24 py-12 sm:py-16 lg:py-24 text-left">
+    <section className="w-full  lg:bg-transparent overflow-hidden my-6 sm:my-10 px-4 sm:px-8 lg:px-0">
+      <div className="relative mx-auto w-full max-w-[1760px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl  overflow-hidden">
+        {/* Left Column: Text Content inside Frosted Glass Panel */}
+        <div className="relative z-10 flex flex-col justify-center items-start p-6 sm:p-10 md:p-14 lg:p-16 text-left">
           <AnimateOnScroll direction="up" delay={100}>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-light text-neutral-900 leading-tight tracking-wide">
-              Diamond Jewellery For Every Event
-            </h2>
-            <p className="mt-4 sm:mt-6 font-sans text-xs sm:text-sm md:text-base font-light text-neutral-600 leading-relaxed max-w-md">
-              We provide elegant, high-quality gold jewelry that speaks to your sense of style and identity.
-            </p>
-            <div className="mt-8">
-              <Link
-                href="/shop"
-                className="inline-flex justify-center items-center px-8 py-3.5 bg-black hover:bg-[#322520] text-white transition-colors text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] rounded-full shadow-xs cursor-pointer animate-duration-300"
-              >
-                Shop Collection
-              </Link>
+            <div className=" backdrop-blur-xl border border-white/75 rounded-2xl p-6 sm:p-10 lg:p-12 shadow-[0_8px_32px_rgba(18,18,18,0.05)]">
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-light text-neutral-900 leading-tight tracking-wide">
+                Diamond Jewellery For Every Event
+              </h2>
+              <p className="mt-4 sm:mt-6 font-sans text-xs sm:text-sm md:text-base font-light text-neutral-600 leading-relaxed max-w-md">
+                We provide elegant, high-quality gold jewelry that speaks to your sense of style and identity.
+              </p>
+              <div className="mt-8">
+                <Link
+                  href="/shop"
+                  className="inline-flex justify-center items-center px-8 py-3.5 bg-neutral-900/90 backdrop-blur-sm hover:bg-[#322520] text-white transition-colors text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] rounded-full shadow-xs cursor-pointer animate-duration-300"
+                >
+                  Shop Collection
+                </Link>
+              </div>
             </div>
           </AnimateOnScroll>
         </div>
-
         {/* Right Column: Stacked Images */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-2 p-2 sm:p-4 lg:p-0">
           <div className="aspect-[3/2] sm:aspect-square lg:aspect-auto lg:h-[350px] xl:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden">
@@ -270,258 +273,220 @@ function GoldShowcaseSection() {
   );
 }
 
-const hasSlideText = (slide) => {
-  return !!(
-    (slide?.title && slide.title.trim() !== "") ||
-    (slide?.label && slide.label.trim() !== "") ||
-    (slide?.description && slide.description.trim() !== "")
-  );
-};
+const HERO_WORD_SLIDES = [
+  {
+    lead: "Embrace",
+    word: "Luxury",
+    image: "/about/diamond-ring-isolated-black-background-3d-render.jpg",
+    isCutout: true,
+  },
+  {
+    lead: "Timeless",
+    word: "Elegance",
+    image: "/hero/elegance-necklace.jpg",
+    isCutout: true,
+  },
+  {
+    lead: "Bespoke",
+    word: "Atelier",
+    image: "/hero/atelier-hand.jpg",
+    isCutout: true,
+  },
+];
 
 export default function Home() {
-  const { formatPrice } = useStore();
   const dispatch = useDispatch();
-  const { items } = useSelector((state) => state.landing);
   const { items: apiCategories } = useSelector((state) => state.categories);
+  const [heroIdx, setHeroIdx] = useState(0);
 
   const categoriesList = useMemo(
     () => (apiCategories && apiCategories.length > 0 ? apiCategories : []),
     [apiCategories],
   );
 
-  // Hero Slider State
-  const [currentSlide, setCurrentSlide] = useState(0);
-
   useEffect(() => {
     dispatch(fetchMainPage());
     dispatch(fetchCategories());
   }, [dispatch]);
 
-  // Autoplay Effect for Hero Carousel
   useEffect(() => {
-    if (!items || items.length === 0) return;
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % items.length);
-    }, 5500);
+      setHeroIdx((prev) => (prev + 1) % HERO_WORD_SLIDES.length);
+    }, 5200);
     return () => clearInterval(timer);
-  }, [items]);
+  }, []);
 
-  const handlePrevClick = () => {
-    if (!items || items.length === 0) return;
-    setCurrentSlide((prev) => (prev - 1 + items.length) % items.length);
-  };
-
-  const handleNextClick = () => {
-    if (!items || items.length === 0) return;
-    setCurrentSlide((prev) => (prev + 1) % items.length);
-  };
-
-  const handleProgressClick = (idx) => {
-    setCurrentSlide(idx);
-  };
-
-  const handleScrollToNextSection = () => {
-    const categoriesSection = document.querySelector("#section-categories");
-    if (categoriesSection) {
-      categoriesSection.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const currentHero = HERO_WORD_SLIDES[heroIdx];
 
   return (
     <Layout>
       <div className="w-full flex flex-col overflow-x-hidden select-none bg-[#F5F5F5]">
         {/* ==================================================
-            SECTION 1: FULLSCREEN HERO CAROUSEL (100dvh)
+            SECTION 1: ANIMATED BLACK LUXURY HERO CAROUSEL
             ================================================== */}
-        <section className="relative h-[50dvh] sm:h-[60dvh] lg:h-[100dvh] w-full bg-[#0F0F0F] overflow-hidden select-none">
-          {/* Background Images & Content Layer */}
-          {items?.map((slide, idx) => {
-            const hasText = hasSlideText(slide);
-            const isActive = idx === currentSlide;
+        <section className="relative w-full min-h-[100svh] bg-[#070709] text-white pt-24 sm:pt-28 pb-7 sm:pb-12 overflow-hidden flex flex-col justify-between select-none">
+          {/* Studio Spotlight & Champagne Ambient Depth */}
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_48%,rgba(239,229,216,0.14)_0%,rgba(229,206,131,0.06)_28%,rgba(7,7,9,1)_68%)]" />
+          <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 h-[320px] sm:h-[420px] w-[320px] sm:w-[420px] rounded-full bg-[#EFE5D8]/[0.07] blur-[100px]" />
 
-            return (
+          {/* Responsive Flex Stage: Top Lead -> Center Word + Visual -> Bottom CTAs */}
+          <div className="relative z-20 mx-auto w-full max-w-[1680px] px-4 sm:px-8 lg:px-12 xl:px-16 flex-1 flex flex-col justify-between">
+            {/* Top Row: Lead Word + Mobile Slide Counter */}
+            <div className="flex items-center justify-between pt-2 sm:pt-6">
               <div
-                key={idx}
-                className={`absolute inset-0 w-full h-full flex items-center justify-start transition-all duration-1000 ease-in-out ${isActive
-                  ? "opacity-100 z-10 pointer-events-auto"
-                  : "opacity-0 z-0 pointer-events-none"
-                  }`}
+                key={`top-${heroIdx}`}
+                className="text-left sm:pl-10 lg:pl-24 animate-fade-in"
               >
-                {/* Background Photo with slow scale pan */}
-                <div className="absolute inset-0 overflow-hidden">
-                  <img
-                    src={slide?.image?.image}
-                    alt={slide?.title || "Dndiamonds Hero Image"}
-                    className={`w-full h-full object-cover select-none transition-transform duration-[5500ms] ease-out ${isActive ? "scale-100" : "scale-115"
-                      }`}
-                  />
-                  {hasText && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent z-10" />
-                  )}
-                </div>
-
-                {/* Slide Content Layer */}
-                {hasText && (
-                  <div className="relative z-20 w-full max-w-[1760px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex items-center h-full">
-                    <div className="max-w-xl md:max-w-2xl text-left space-y-6">
-                      {/* Category Label */}
-                      {slide.label && slide.label.trim() !== "" && (
-                        <span
-                          className={`inline-block text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase transition-all duration-700 delay-300 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-6 opacity-0"
-                            }`}
-                        >
-                          {slide.label}
-                        </span>
-                      )}
-
-                      {/* Headline */}
-                      {slide.title && slide.title.trim() !== "" && (
-                        <h1
-                          className={`text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-white tracking-wide leading-[1.1] transition-all duration-1000 delay-500 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-8 opacity-0"
-                            }`}
-                        >
-                          {slide.title.split("\n").map((line, lidx) => (
-                            <span key={lidx} className="block">
-                              {line}
-                            </span>
-                          ))}
-                        </h1>
-                      )}
-
-                      {/* Description */}
-                      {slide.description && slide.description.trim() !== "" && (
-                        <div
-                          className={`mt-2 text-neutral-300 transition-all duration-1000 delay-700 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-8 opacity-0"
-                            }`}
-                        >
-                          {slide.description
-                            .split("\n\n")
-                            .map((para, pidx) => (
-                              <p
-                                key={pidx}
-                                className="font-light text-neutral-300 text-sm sm:text-base leading-relaxed max-w-xl"
-                              >
-                                {para}
-                              </p>
-                            ))}
-                        </div>
-                      )}
-
-                      {/* Call To Action Button */}
-                      <div
-                        className={`pt-4 transition-all duration-700 delay-[900ms] ${isActive
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-6 opacity-0"
-                          }`}
-                      >
-                        <Link
-                          href="/diamonds"
-                          className="inline-flex items-center text-[11px] font-bold uppercase tracking-[0.25em] text-white transition-colors duration-300 border-b border-white pb-1.5 hover:text-neutral-300 hover:border-white/60 group cursor-pointer"
-                        >
-                          <span>SHOP NOW</span>
-                          <span className="ml-1.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 text-[10px]">
-                            ↗
-                          </span>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                <h1 className="font-sans text-2xl sm:text-5xl lg:text-[54px] font-light tracking-tight text-white">
+                  {currentHero.lead}
+                </h1>
               </div>
-            );
-          })}
 
-          {/* Vertical Progress Indicators (Right Side) */}
-          <div className="absolute right-2 sm:right-12 top-1/2 -translate-y-1/2 z-40 flex flex-col space-y-2 sm:space-y-3">
-            {items?.map((item, idx) => {
-              const isActive = idx === currentSlide;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleProgressClick(idx)}
-                  className="group relative flex items-center justify-end py-2 px-3 sm:py-3 sm:px-6 focus:outline-none cursor-pointer"
-                  aria-label={`Go to slide ${idx + 1}`}
-                >
-                  <span className="text-[10px] font-sans font-medium tracking-[0.25em] text-white/60 group-hover:text-white transition-colors duration-300 mr-4 opacity-0 group-hover:opacity-100 uppercase hidden sm:inline-block">
-                    {item?.label}
-                  </span>
-
-                  <div className="relative h-8 sm:h-10 w-[2px] bg-white/20 transition-all duration-300 group-hover:bg-white/30">
-                    <div
-                      className="absolute top-0 left-0 w-full bg-white transition-all ease-linear"
-                      style={{
-                        height: isActive ? "100%" : "0%",
-                        transitionDuration: isActive ? "5500ms" : "0ms",
-                      }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mouse Floating Scroll Indicator (Bottom Center) */}
-          <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 hidden sm:flex flex-col items-center">
-            <button
-              onClick={handleScrollToNextSection}
-              className="flex flex-col items-center group cursor-pointer focus:outline-none"
-              aria-label="Scroll down to category section"
-            >
-              <div className="relative w-[22px] h-[36px] border border-white/30 rounded-full flex justify-center p-1 group-hover:border-white transition-colors duration-500">
-                <div className="w-[2px] h-[7px] bg-white rounded-full animate-bounce mt-1 transition-colors duration-500" />
-              </div>
-              <span className="text-[9px] font-sans tracking-[0.3em] uppercase text-white/50 group-hover:text-white transition-colors duration-500 mt-2 block">
-                Scroll
+              <span className="sm:hidden text-[10px] font-sans tracking-[0.25em] text-white/50 uppercase">
+                {String(heroIdx + 1).padStart(2, "0")} / {String(HERO_WORD_SLIDES.length).padStart(2, "0")}
               </span>
-            </button>
-          </div>
+            </div>
 
-          {/* Navigation Arrows (Bottom Right) */}
-          <div className="absolute right-4 sm:right-12 bottom-6 sm:bottom-10 z-40 flex items-center space-x-2 sm:space-x-4">
-            <button
-              onClick={handlePrevClick}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:border-white hover:bg-white/10 transition-all duration-300 focus:outline-none cursor-pointer"
-              aria-label="Previous slide"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {/* Center Stage: Giant Display Word + Floating Focal Visual */}
+            <div className="relative flex-1 flex items-center justify-center my-2 sm:my-4 min-h-[250px] sm:min-h-[340px]">
+              {/* Giant Animated Editorial Serif Display Words */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 flex items-center justify-center z-[5] overflow-hidden"
               >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-            </button>
-            <button
-              onClick={handleNextClick}
-              className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:border-white hover:bg-white/10 transition-all duration-300 focus:outline-none cursor-pointer"
-              aria-label="Next slide"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
+                {HERO_WORD_SLIDES.map((slide, idx) => {
+                  const isActive = idx === heroIdx;
+                  const isLongWord = slide.word.length > 7;
+                  return (
+                    <span
+                      key={slide.word}
+                      style={{
+                        fontFamily:
+                          'var(--font-playfair), "Playfair Display", Georgia, serif',
+                      }}
+                      className={`absolute block font-semibold tracking-[-0.03em] leading-none text-[#EFE5D8]/30 select-none whitespace-nowrap transition-all duration-1000 ease-out ${isLongWord
+                        ? "text-[17vw] sm:text-[17vw] lg:text-[205px] xl:text-[255px]"
+                        : "text-[24vw] sm:text-[22vw] lg:text-[255px] xl:text-[320px]"
+                        } ${isActive
+                          ? "opacity-100 scale-100 translate-y-0"
+                          : "opacity-0 scale-95 translate-y-6"
+                        }`}
+                    >
+                      {slide.word}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {/* Center Animated Focal Visuals */}
+              <div className="pointer-events-none relative z-10 w-[260px] min-[400px]:w-[310px] sm:w-[460px] lg:w-[600px] aspect-[4/3] flex items-center justify-center">
+                {HERO_WORD_SLIDES.map((slide, idx) => {
+                  const isActive = idx === heroIdx;
+                  return (
+                    <div
+                      key={slide.word}
+                      className={`absolute inset-0 flex items-center justify-center transition-all duration-1000 ease-out ${isActive
+                        ? "opacity-100 scale-100"
+                        : "opacity-0 scale-105"
+                        }`}
+                    >
+                      {slide.isCutout ? (
+                        <IsolatedHeroRing
+                          src={slide.image}
+                          alt={`DNDIAMONDS ${slide.word}`}
+                          className="w-full h-full object-contain brightness-105 contrast-110 drop-shadow-[0_24px_55px_rgba(0,0,0,0.95)]"
+                        />
+                      ) : (
+                        <img
+                          src={slide.image}
+                          alt={`DNDIAMONDS ${slide.word}`}
+                          className="w-[78%] h-[78%] object-cover rounded-full brightness-95 contrast-110 [mask-image:radial-gradient(closest-side,black_42%,transparent_94%)] drop-shadow-[0_24px_55px_rgba(0,0,0,0.95)]"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Subtle 4-point diamond sparkle glint */}
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="white"
+                  className="absolute top-[28%] left-[48%] opacity-85 animate-pulse z-20"
+                >
+                  <path d="M12 1L14.2 9.8L23 12L14.2 14.2L12 23L9.8 14.2L1 12L9.8 9.8L12 1Z" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Bottom Row: Clean Pill CTAs + Left/Right Arrows */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
+                <Link
+                  href="/shop"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-7 py-3 rounded-full bg-[#EFE5D8] hover:bg-white text-neutral-950 text-[10px] sm:text-[11px] font-semibold tracking-[0.15em] uppercase transition-all duration-300 shadow-lg cursor-pointer text-center"
+                >
+                  <span>Shop Now</span>
+                </Link>
+                <Link
+                  href="/diamonds"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 rounded-full bg-white/[0.08] backdrop-blur-md border border-white/20 hover:bg-white/20 hover:border-white/40 text-white text-[10px] sm:text-[11px] font-medium tracking-[0.15em] uppercase transition-all duration-300 cursor-pointer text-center whitespace-nowrap"
+                >
+                  <span>Explore Diamonds</span>
+                </Link>
+              </div>
+
+              {/* Left / Right Arrows */}
+              <div className="flex items-center justify-center sm:justify-end gap-3 shrink-0">
+                <button
+                  onClick={() =>
+                    setHeroIdx(
+                      (prev) =>
+                        (prev - 1 + HERO_WORD_SLIDES.length) %
+                        HERO_WORD_SLIDES.length,
+                    )
+                  }
+                  aria-label="Previous hero slide"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/20 hover:border-white/50 hover:bg-white/20 text-white flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg active:scale-95"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                  </svg>
+                </button>
+                <button
+                  onClick={() =>
+                    setHeroIdx((prev) => (prev + 1) % HERO_WORD_SLIDES.length)
+                  }
+                  aria-label="Next hero slide"
+                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/20 hover:border-white/50 hover:bg-white/20 text-white flex items-center justify-center transition-all duration-300 cursor-pointer shadow-lg active:scale-95"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -550,6 +515,9 @@ export default function Home() {
         {/* SECTION 4.5: GOLD SHOWCASE */}
         <GoldShowcaseSection />
 
+        {/* SECTION 5: DIAMOND STATEMENT */}
+        <DiamondStatement />
+
         {/* SECTION 6: EXPLORE DIAMONDS */}
         <ExploreDiamonds />
 
@@ -566,9 +534,9 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60" />
           </div>
 
-          <div className="relative z-10 mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 max-w-4xl space-y-8 select-none text-white">
+          <div className="relative z-10 mx-4 sm:mx-8 px-6 sm:px-12 lg:px-16 py-10 sm:py-14 max-w-4xl space-y-8 select-none text-white bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
             <AnimateOnScroll direction="up" delay={100}>
-              <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
+              <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-300 uppercase">
                 ✦ Atelier Curation ✦
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-wide text-white uppercase leading-tight mt-2">
@@ -576,7 +544,7 @@ export default function Home() {
               </h2>
             </AnimateOnScroll>
             <AnimateOnScroll direction="up" delay={200}>
-              <p className="text-xs sm:text-sm md:text-base text-neutral-300 font-light leading-relaxed max-w-xl mx-auto tracking-wide">
+              <p className="text-xs sm:text-sm md:text-base text-neutral-200 font-light leading-relaxed max-w-xl mx-auto tracking-wide">
                 Designed to carry emotion, confidence, and individuality. Each
                 piece in our curation becomes a reflection of who you are—crafted
                 to feel personal, powerful, and enduring.
@@ -586,7 +554,7 @@ export default function Home() {
               <div className="pt-4">
                 <Link
                   href="/diamonds"
-                  className="inline-flex items-center px-8 py-3.5 border border-white rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-white transition-all duration-300 hover:bg-white hover:text-black group cursor-pointer shadow-xs"
+                  className="inline-flex items-center px-8 py-3.5 bg-white/10 backdrop-blur-md border border-white/40 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-white transition-all duration-300 hover:bg-white hover:text-black group cursor-pointer shadow-xs"
                 >
                   <span>Explore the collections</span>
                 </Link>

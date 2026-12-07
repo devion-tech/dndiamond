@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { useSelector } from "react-redux";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation } from "swiper/modules";
+import { Navigation, Autoplay, FreeMode } from "swiper/modules";
 
 import "swiper/css";
 import "swiper/css/navigation";
+import "swiper/css/free-mode";
 
 export default function CategoryCarousel({ categories: customCategories }) {
   const { items: apiCategories, loading } = useSelector(
@@ -18,7 +19,6 @@ export default function CategoryCarousel({ categories: customCategories }) {
 
   const prevRef = useRef(null);
   const nextRef = useRef(null);
-  const [swiperInitialized, setSwiperInitialized] = useState(false);
 
   // If loading or there are no categories, hide the component completely
   if (loading || !categories || categories.length === 0) return null;
@@ -82,17 +82,17 @@ export default function CategoryCarousel({ categories: customCategories }) {
       {/* Swiper Slider */}
       <div className="w-full relative">
         <Swiper
-          modules={[Navigation]}
-          navigation={{
-            prevEl: prevRef.current,
-            nextEl: nextRef.current,
+          modules={[Navigation, Autoplay, FreeMode]}
+          speed={750}
+          freeMode={{ enabled: true, momentumRatio: 0.6 }}
+          autoplay={{
+            delay: 4500,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
           }}
-          onInit={(swiper) => {
+          onBeforeInit={(swiper) => {
             swiper.params.navigation.prevEl = prevRef.current;
             swiper.params.navigation.nextEl = nextRef.current;
-            swiper.navigation.init();
-            swiper.navigation.update();
-            setSwiperInitialized(true);
           }}
           spaceBetween={24}
           breakpoints={{

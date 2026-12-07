@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useStore } from "@/context/StoreContext";
+import DottedWordmark from "../ui/DottedWordmark";
 
 const getDBCategory = (apiName) => {
   const lower = apiName.toLowerCase();
@@ -360,6 +361,11 @@ export default function Footer() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Full-Width Dotted Brand Wordmark */}
+      <div className="mx-auto max-w-[1760px] px-4 sm:px-8 lg:px-12 xl:px-16">
+        <DottedWordmark text="DNDIAMONDS" />
       </div>
     </footer>
   );

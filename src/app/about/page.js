@@ -103,6 +103,7 @@ const DIAMOND_SHAPES = [
 
 export default function AboutPage() {
     const [activeShapeIdx, setActiveShapeIdx] = useState(0);
+    const [isOrbitPaused, setIsOrbitPaused] = useState(false);
     const [gsapLoaded, setGsapLoaded] = useState(false);
 
     // GSAP library reference refs
@@ -110,10 +111,12 @@ export default function AboutPage() {
     const scrollTriggerRef = useRef(null);
 
     const orbitSectionRef = useRef(null);
-    const orbitTrackRef = useRef({ rotation: 0 });
+    const orbitTrackRef = useRef({ rotation: -90 });
     const orbitSpinRef = useRef(null);
     const orbitTrackValRef = useRef(null);
     const updateOrbitFnRef = useRef(null);
+    const resumeTimeoutRef = useRef(null);
+    const activeShapeIdxRef = useRef(0);
 
 
 
@@ -141,68 +144,91 @@ export default function AboutPage() {
         };
     }, []);
 
+    const startContinuousSpin = (gsap, trackObj, onUpdateFn) => {
+        if (!gsap || !trackObj) return;
+        if (orbitSpinRef.current) orbitSpinRef.current.kill();
+        const curVal = trackObj.rotation;
+        orbitSpinRef.current = gsap.to(trackObj, {
+            rotation: curVal + 360,
+            duration: 66,
+            repeat: -1,
+            ease: "none",
+            onUpdate: onUpdateFn
+        });
+    };
+
     const handleShapeClick = (idx) => {
         const gsap = gsapRef.current;
-        if (!gsap) return;
+        const trackTarget = orbitTrackValRef.current || orbitTrackRef.current;
+        if (!gsap || !trackTarget) {
+            activeShapeIdxRef.current = idx;
+            setActiveShapeIdx(idx);
+            return;
+        }
 
-        // Pause continuous auto spin
+        if (resumeTimeoutRef.current) {
+            clearTimeout(resumeTimeoutRef.current);
+        }
+
         if (orbitSpinRef.current) {
             orbitSpinRef.current.pause();
         }
 
-        const currentRot = orbitTrackValRef.current.rotation;
-        // Compute closest target angle to bring item idx to -90 degrees (12 o'clock top position)
+        const currentRot = trackTarget.rotation;
         const targetRot = -90 - (idx * 360) / DIAMOND_SHAPES.length;
-
-        // Closest angle path math
         const diff = ((((targetRot - currentRot) % 360) + 540) % 360) - 180;
         const finalTargetRot = currentRot + diff;
 
-        // Tween track to position
-        gsap.killTweensOf(orbitTrackValRef.current);
-        gsap.to(orbitTrackValRef.current, {
+        selectShape(idx);
+
+        gsap.killTweensOf(trackTarget);
+        gsap.to(trackTarget, {
             rotation: finalTargetRot,
-            duration: 1.4,
-            ease: "power3.out",
-            onUpdate: updateOrbitFnRef.current,
+            duration: 1.15,
+            ease: "power3.inOut",
+            onUpdate: updateOrbitFnRef.current || undefined,
             onComplete: () => {
-                // Resume slow auto spin after 7 seconds of inactivity
-                setTimeout(() => {
-                    if (orbitSpinRef.current && orbitTrackValRef.current) {
-                        gsap.killTweensOf(orbitTrackValRef.current);
-                        const curVal = orbitTrackValRef.current.rotation;
-                        orbitSpinRef.current = gsap.to(orbitTrackValRef.current, {
-                            rotation: curVal + 360,
-                            duration: 80,
-                            repeat: -1,
-                            ease: "none",
-                            onUpdate: updateOrbitFnRef.current
-                        });
+                resumeTimeoutRef.current = setTimeout(() => {
+                    const activeTrack = orbitTrackValRef.current || orbitTrackRef.current;
+                    if (activeTrack && !isOrbitPaused) {
+                        startContinuousSpin(gsap, activeTrack, updateOrbitFnRef.current);
                     }
-                }, 7000);
+                }, 5500);
             }
         });
+    };
 
-        // Transition information details
-        selectShape(idx);
+    const handleStepShape = (dir) => {
+        const nextIdx =
+            (activeShapeIdxRef.current + dir + DIAMOND_SHAPES.length) %
+            DIAMOND_SHAPES.length;
+        handleShapeClick(nextIdx);
     };
 
     const selectShape = (idx) => {
+        if (idx === activeShapeIdxRef.current) return;
+        activeShapeIdxRef.current = idx;
+
         const gsap = gsapRef.current;
-        if (!gsap) return;
-        if (idx === activeShapeIdx) return;
+        if (!gsap) {
+            setActiveShapeIdx(idx);
+            return;
+        }
 
         const detailsEl = document.querySelector(".js-shape-details");
         if (detailsEl) {
+            gsap.killTweensOf(detailsEl);
             gsap.to(detailsEl, {
                 opacity: 0,
-                y: 20,
-                duration: 0.35,
+                y: 10,
+                duration: 0.22,
+                ease: "power2.in",
                 onComplete: () => {
                     setActiveShapeIdx(idx);
-                    gsap.fromTo(detailsEl,
-                        { opacity: 0, y: -20 },
-                        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }
+                    gsap.fromTo(
+                        detailsEl,
+                        { opacity: 0, y: -10 },
+                        { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }
                     );
                 }
             });
@@ -226,55 +252,65 @@ export default function AboutPage() {
                 );
             }
 
-            // Diamond Cuts Orbit Animation (Slow continuous rotation)
+            // Diamond Cuts Orbit Animation (Silky continuous rotation synced with 12 o'clock spotlight)
             const orbitTrack = orbitTrackRef.current;
             const orbitItems = document.querySelectorAll(".js-orbit-item");
+            const stepDeg = 360 / DIAMOND_SHAPES.length;
 
             const updateOrbit = () => {
-                const radius = window.innerWidth < 640 ? 110 : window.innerWidth < 1024 ? 170 : 230;
+                const radius = window.innerWidth < 640 ? 115 : window.innerWidth < 1024 ? 175 : 230;
+                let closestIdx = 0;
+                let smallestDist = 360;
+
                 orbitItems.forEach((item, idx) => {
-                    const angle = (idx * 2 * Math.PI) / DIAMOND_SHAPES.length + (orbitTrack.rotation * Math.PI) / 180;
-                    const x = Math.cos(angle) * radius;
-                    const y = Math.sin(angle) * radius;
+                    const deg = idx * stepDeg + orbitTrack.rotation;
+                    const rad = (deg * Math.PI) / 180;
+                    const x = Math.cos(rad) * radius;
+                    const y = Math.sin(rad) * radius;
 
                     gsap.set(item, {
                         x: x,
                         y: y,
-                        rotation: (angle * 180) / Math.PI + 90
+                        rotation: 0
                     });
+
+                    const dist = Math.abs((((deg + 90) % 360) + 540) % 360 - 180);
+                    if (dist < smallestDist) {
+                        smallestDist = dist;
+                        closestIdx = idx;
+                    }
                 });
+
+                if (!gsap.isTweening(orbitTrack) && closestIdx !== activeShapeIdxRef.current) {
+                    selectShape(closestIdx);
+                }
             };
 
             // Initial render
             updateOrbit();
 
             window.addEventListener("resize", updateOrbit);
-            return () => {
-                window.removeEventListener("resize", updateOrbit);
-            };
 
             // Auto spin setup
-            const autoSpin = gsap.to(orbitTrack, {
-                rotation: 360,
-                duration: 80,
-                repeat: -1,
-                ease: "none",
-                onUpdate: updateOrbit
-            });
-
-            orbitSpinRef.current = autoSpin;
             orbitTrackValRef.current = orbitTrack;
             updateOrbitFnRef.current = updateOrbit;
+            startContinuousSpin(gsap, orbitTrack, updateOrbit);
 
             // Pause auto-rotation on hover
             const orbitContainer = document.querySelector(".js-orbit-container");
+            const onEnter = () => {
+                setIsOrbitPaused(true);
+                if (orbitSpinRef.current) orbitSpinRef.current.pause();
+            };
+            const onLeave = () => {
+                setIsOrbitPaused(false);
+                if (!gsap.isTweening(orbitTrack) && orbitSpinRef.current) {
+                    orbitSpinRef.current.play();
+                }
+            };
             if (orbitContainer) {
-                orbitContainer.addEventListener("mouseenter", () => autoSpin.pause());
-                orbitContainer.addEventListener("mouseleave", () => {
-                    if (!gsap.isTweening(orbitTrack)) {
-                        autoSpin.play();
-                    }
-                });
+                orbitContainer.addEventListener("mouseenter", onEnter);
+                orbitContainer.addEventListener("mouseleave", onLeave);
             }
 
 
@@ -301,6 +337,12 @@ export default function AboutPage() {
         });
 
         return () => {
+            if (resumeTimeoutRef.current) {
+                clearTimeout(resumeTimeoutRef.current);
+            }
+            if (updateOrbitFnRef.current) {
+                window.removeEventListener("resize", updateOrbitFnRef.current);
+            }
             ctx.revert();
         };
     }, [gsapLoaded]);
@@ -414,25 +456,39 @@ export default function AboutPage() {
                     ================================================== */}
                 <section
                     ref={orbitSectionRef}
-                    className="py-12 sm:py-20 bg-[#FAF9F6] relative border-t border-neutral-200 overflow-hidden"
+                    className="py-16 sm:py-24 bg-gradient-to-b from-[#FAF9F6] via-[#F4F1EA] to-[#FAF9F6] relative border-t border-neutral-200 overflow-hidden"
                 >
-                    <div className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-                        {/* Left Column: Interactive Circular Orbit Widget */}
-                        <div className="lg:col-span-7 flex justify-center items-center h-[420px] sm:h-[600px] relative">
-                            {/* Circular Track Line */}
-                            <div className="js-orbit-container w-[220px] h-[220px] sm:w-[340px] sm:h-[340px] lg:w-[460px] lg:h-[460px] rounded-full border border-neutral-300 border-dashed relative flex items-center justify-center">
+                    {/* Ambient glow orbs for luxury depth */}
+                    <div className="pointer-events-none absolute top-1/4 left-1/4 h-80 w-80 rounded-full bg-white/80 blur-3xl" />
+                    <div className="pointer-events-none absolute bottom-10 right-1/4 h-72 w-72 rounded-full bg-amber-100/35 blur-3xl" />
 
-                                {/* Central Details Frame */}
-                                <div className="absolute w-[120px] h-[120px] sm:w-[190px] sm:h-[190px] rounded-full bg-[#FAF9F6] border border-neutral-300 flex flex-col items-center justify-center p-4 shadow-inner z-10">
-                                    <div className="w-12 h-12 sm:w-20 sm:h-20 text-neutral-800 transition-all duration-300 hover:scale-105 flex items-center justify-center">
+                    <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                        {/* Left Column: Interactive Circular Orbit Widget */}
+                        <div className="lg:col-span-7 flex justify-center items-center h-[390px] sm:h-[580px] relative">
+                            {/* Outer Architectural Halo Ring with 12 O'Clock Spotlight Marker */}
+                            <div className="pointer-events-none absolute w-[308px] h-[308px] sm:w-[440px] sm:h-[440px] lg:w-[564px] lg:h-[564px] rounded-full border border-neutral-300/50 flex items-start justify-center">
+                                <span className="-mt-1.5 w-2.5 h-2.5 rotate-45 bg-neutral-900 border-2 border-[#F4F1EA] block shadow-xs" />
+                            </div>
+
+                            {/* Circular Track Line */}
+                            <div className="js-orbit-container w-[230px] h-[230px] sm:w-[350px] sm:h-[350px] lg:w-[460px] lg:h-[460px] rounded-full border border-neutral-300/90 border-dashed relative flex items-center justify-center">
+                                {/* Central Frosted-Glass Medallion */}
+                                <div className="absolute w-[134px] h-[134px] sm:w-[205px] sm:h-[205px] rounded-full bg-white/80 backdrop-blur-xl border border-white flex flex-col items-center justify-center p-4 shadow-[0_14px_45px_rgba(18,18,18,0.08)] z-10 transition-all duration-500">
+                                    <span className="text-[8px] font-sans font-bold tracking-[0.25em] text-neutral-400 uppercase mb-1 hidden sm:block">
+                                        {String(activeShapeIdx + 1).padStart(2, "0")} / {String(DIAMOND_SHAPES.length).padStart(2, "0")}
+                                    </span>
+                                    <div className="w-11 h-11 sm:w-16 sm:h-16 text-neutral-800 transition-transform duration-500 hover:scale-105 flex items-center justify-center">
                                         <img
                                             src={DIAMOND_SHAPES[activeShapeIdx].iconUrl}
                                             alt={DIAMOND_SHAPES[activeShapeIdx].name}
                                             className="w-full h-full object-contain"
                                         />
                                     </div>
-                                    <span className="text-[9px] font-sans font-bold tracking-[0.25em] text-neutral-800 uppercase mt-2 text-center max-w-[100px] sm:max-w-none">
+                                    <span className="text-[9px] sm:text-[10px] font-sans font-bold tracking-[0.25em] text-neutral-900 uppercase mt-2 text-center max-w-[110px] sm:max-w-none">
                                         {DIAMOND_SHAPES[activeShapeIdx].name}
+                                    </span>
+                                    <span className="text-[8px] font-sans tracking-[0.2em] text-neutral-400 uppercase mt-0.5 hidden sm:block">
+                                        {DIAMOND_SHAPES[activeShapeIdx].facets} Facets
                                     </span>
                                 </div>
 
@@ -443,9 +499,9 @@ export default function AboutPage() {
                                         <button
                                             key={idx}
                                             onClick={() => handleShapeClick(idx)}
-                                            className={`js-orbit-item absolute w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white border flex items-center justify-center cursor-pointer transition-all duration-300 focus:outline-none ${isActive
-                                                ? "border-neutral-900 shadow-md scale-110 ring-4 ring-neutral-900/10 z-20"
-                                                : "border-neutral-200 opacity-75 hover:opacity-100 hover:border-neutral-400 z-10"
+                                            className={`js-orbit-item absolute w-11 h-11 sm:w-16 sm:h-16 rounded-full bg-white/95 backdrop-blur-sm border flex items-center justify-center cursor-pointer transition-all duration-300 focus:outline-none ${isActive
+                                                ? "border-neutral-900 shadow-lg scale-115 ring-4 ring-neutral-900/10 z-20"
+                                                : "border-neutral-200/90 opacity-75 hover:opacity-100 hover:border-neutral-500 hover:scale-105 z-10"
                                                 }`}
                                             aria-label={`Show details of ${shape.name}`}
                                         >
@@ -453,7 +509,7 @@ export default function AboutPage() {
                                                 <img
                                                     src={shape.iconUrl}
                                                     alt={shape.name}
-                                                    className="w-full h-full object-contain opacity-80 hover:opacity-100 transition-opacity"
+                                                    className={`w-full h-full object-contain transition-opacity ${isActive ? "opacity-100" : "opacity-75 hover:opacity-100"}`}
                                                 />
                                             </div>
                                         </button>
@@ -461,34 +517,188 @@ export default function AboutPage() {
                                 })}
                             </div>
                         </div>
+
                         {/* Right Column: Editorial Detailed Information Text */}
-                        <div className="lg:col-span-5 text-left space-y-6 sm:space-y-8 js-shape-details">
-                            <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-500 uppercase block">
-                                THE GEOMETRY OF LIGHT
-                            </span>
-                            <div className="space-y-4">
-                                <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight">
-                                    {DIAMOND_SHAPES[activeShapeIdx].name}
+                        <div className="lg:col-span-5 text-left space-y-6 sm:space-y-8">
+                            <div className="flex items-center justify-between gap-4">
+                                <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-500 uppercase">
+                                    THE GEOMETRY OF LIGHT
+                                </span>
+                                {/* Prev / Next Step Controls */}
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => handleStepShape(-1)}
+                                        className="w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm border border-neutral-200 hover:border-neutral-900 text-neutral-800 flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                                        aria-label="Previous diamond shape"
+                                    >
+                                        <FaChevronLeft size={10} />
+                                    </button>
+                                    <button
+                                        onClick={() => handleStepShape(1)}
+                                        className="w-9 h-9 rounded-full bg-white/80 backdrop-blur-sm border border-neutral-200 hover:border-neutral-900 text-neutral-800 flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                                        aria-label="Next diamond shape"
+                                    >
+                                        <FaChevronRight size={10} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="js-shape-details space-y-6">
+                                <div className="space-y-4">
+                                    <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight">
+                                        {DIAMOND_SHAPES[activeShapeIdx].name}
+                                    </h2>
+                                    <div className="w-16 h-[1px] bg-neutral-800" />
+                                </div>
+
+                                {/* Facet, Ratio & Grade Specs */}
+                                <div className="grid grid-cols-3 gap-4 py-4 border-y border-black/10">
+                                    <div>
+                                        <span className="text-[10px] font-sans text-neutral-400 uppercase tracking-widest block">Facet Count</span>
+                                        <span className="text-base sm:text-xl font-serif text-[#111111] mt-1 block">{DIAMOND_SHAPES[activeShapeIdx].facets}</span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] font-sans text-neutral-400 uppercase tracking-widest block">L/W Ratio</span>
+                                        <span className="text-base sm:text-xl font-serif text-[#111111] mt-1 block">{DIAMOND_SHAPES[activeShapeIdx].ratio}</span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] font-sans text-neutral-400 uppercase tracking-widest block">Grading</span>
+                                        <span className="text-base sm:text-xl font-serif text-[#111111] mt-1 block">GIA · IGI</span>
+                                    </div>
+                                </div>
+
+                                <p className="text-neutral-700 font-sans font-light text-sm sm:text-base leading-relaxed">
+                                    {DIAMOND_SHAPES[activeShapeIdx].desc}
+                                </p>
+                                <p className="text-neutral-500 font-sans font-light text-xs sm:text-sm leading-relaxed">
+                                    Our master lapidaries select cut dimensions that yield the ultimate light dispersion, capturing and refracting light in deep volumetric facets built for maximum brilliance.
+                                </p>
+
+                                <div className="pt-2">
+                                    <Link
+                                        href={`/diamonds?shape=${DIAMOND_SHAPES[activeShapeIdx].name.split(" ")[0]}`}
+                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 text-[10px] font-bold uppercase tracking-[0.22em] transition-all duration-300 shadow-xs"
+                                    >
+                                        <span>Explore {DIAMOND_SHAPES[activeShapeIdx].name.split(" ")[0]} Stones</span>
+                                        <span>→</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ==================================================
+                    SECTION: LOOSE STONES (Curated Diamonds & Gemstones)
+                    ================================================== */}
+                <section className="relative py-14 sm:py-24 bg-white border-t border-neutral-200/80 overflow-hidden">
+                    <div className="pointer-events-none absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-neutral-100 blur-3xl" />
+
+                    <div className="relative z-10 max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+                        {/* Left Column: Editorial Narrative & Highlights */}
+                        <div className="lg:col-span-6 text-left space-y-6">
+                            <AnimateOnScroll direction="up" delay={100}>
+                                <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase block">
+                                    Natural Treasures
+                                </span>
+                                <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight mt-2">
+                                    Loose Stones
                                 </h2>
-                                <div className="w-16 h-[1px] bg-neutral-800" />
-                            </div>
-                            {/* Facet & Ratio Specs */}
-                            <div className="grid grid-cols-2 gap-4 py-4 border-y border-black/5">
-                                <div>
-                                    <span className="text-xs font-sans text-neutral-400 uppercase tracking-widest block">Facet Count</span>
-                                    <span className="text-xl font-serif text-[#111111] mt-1 block">{DIAMOND_SHAPES[activeShapeIdx].facets} Facets</span>
+                                <p className="text-sm sm:text-base font-serif italic text-neutral-500 mt-2">
+                                    Your masterpiece starts here.
+                                </p>
+                                <div className="w-16 h-[1px] bg-neutral-900/20 my-6" />
+                                <p className="text-neutral-600 font-sans font-light text-sm sm:text-base leading-relaxed">
+                                    Our Loose Stones collection features a curated selection of GIA-certified natural diamonds and vibrant gemstones like sapphires and emeralds. From classic round brilliants to trendy marquise and oval cuts, each stone is hand-selected by our founders for its exceptional fire. Whether seeking the perfect center stone for a bespoke project or a unique investment, these natural treasures provide a brilliant foundation for your dreams.
+                                </p>
+
+                                {/* Key Pillars Grid */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6">
+                                    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200/70 space-y-1.5">
+                                        <span className="text-[10px] font-sans font-bold tracking-[0.2em] text-neutral-400 uppercase block">
+                                            01 · Provenance
+                                        </span>
+                                        <h3 className="text-sm font-serif text-neutral-900">
+                                            GIA Certified
+                                        </h3>
+                                        <p className="text-xs text-neutral-500 font-light leading-relaxed">
+                                            Independently graded natural diamonds with verified report dossiers.
+                                        </p>
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200/70 space-y-1.5">
+                                        <span className="text-[10px] font-sans font-bold tracking-[0.2em] text-neutral-400 uppercase block">
+                                            02 · Curation
+                                        </span>
+                                        <h3 className="text-sm font-serif text-neutral-900">
+                                            Founder Selected
+                                        </h3>
+                                        <p className="text-xs text-neutral-500 font-light leading-relaxed">
+                                            Hand-picked for superior brilliance, color saturation, and fire.
+                                        </p>
+                                    </div>
+                                    <div className="p-4 rounded-xl bg-[#FAF9F6] border border-neutral-200/70 space-y-1.5">
+                                        <span className="text-[10px] font-sans font-bold tracking-[0.2em] text-neutral-400 uppercase block">
+                                            03 · Purpose
+                                        </span>
+                                        <h3 className="text-sm font-serif text-neutral-900">
+                                            Bespoke &amp; Investment
+                                        </h3>
+                                        <p className="text-xs text-neutral-500 font-light leading-relaxed">
+                                            Ideal center stones for custom settings or enduring asset value.
+                                        </p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <span className="text-xs font-sans text-neutral-400 uppercase tracking-widest block">Classic L/W Ratio</span>
-                                    <span className="text-xl font-serif text-[#111111] mt-1 block">{DIAMOND_SHAPES[activeShapeIdx].ratio}</span>
+
+                                {/* CTAs */}
+                                <div className="pt-6 flex flex-wrap items-center gap-4">
+                                    <Link
+                                        href="/diamonds"
+                                        className="inline-flex items-center gap-2 px-7 py-3.5 bg-neutral-900 text-white hover:bg-neutral-800 rounded-xl text-[11px] font-bold uppercase tracking-[0.22em] transition-all duration-300 shadow-xs"
+                                    >
+                                        <span>Explore Loose Stones</span>
+                                        <span>→</span>
+                                    </Link>
+                                    <Link
+                                        href="/bespoke"
+                                        className="inline-flex items-center gap-2 px-7 py-3.5 border border-neutral-300 text-neutral-900 hover:border-neutral-900 rounded-xl text-[11px] font-bold uppercase tracking-[0.22em] transition-all duration-300"
+                                    >
+                                        <span>Start Bespoke Design</span>
+                                    </Link>
                                 </div>
-                            </div>
-                            <p className="text-neutral-700 font-sans font-light text-sm sm:text-base leading-relaxed">
-                                {DIAMOND_SHAPES[activeShapeIdx].desc}
-                            </p>
-                            <p className="text-neutral-500 font-sans font-light text-xs sm:text-sm leading-relaxed">
-                                Our master lapidaries select cut dimensions that yield the ultimate light dispersion, capturing and refracting light in deep volumetric facets built for maximum dispersion.
-                            </p>
+                            </AnimateOnScroll>
+                        </div>
+
+                        {/* Right Column: Dual Visual Showcase */}
+                        <div className="lg:col-span-6">
+                            <AnimateOnScroll direction="up" delay={200}>
+                                <div className="relative pb-8 sm:pb-12 pr-0 sm:pr-8">
+                                    <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-neutral-100 shadow-md border border-neutral-200/60 group">
+                                        <img
+                                            src="/about/diamond-forjewelry.jpg"
+                                            alt="GIA-certified natural loose diamonds"
+                                            className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                                        <div className="absolute bottom-4 left-4 bg-black/40 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2.5 text-white">
+                                            <span className="block text-[9px] font-sans font-bold tracking-[0.25em] uppercase text-white/80">
+                                                Round · Marquise · Oval
+                                            </span>
+                                            <span className="block text-xs font-serif font-light tracking-wide mt-0.5">
+                                                Natural Diamonds &amp; Precious Gems
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* Floating Gemstone Inset Card */}
+                                    <div className="hidden sm:block absolute bottom-0 right-0 w-48 md:w-56 aspect-[4/3] rounded-2xl overflow-hidden shadow-xl border-4 border-white bg-neutral-100 group">
+                                        <img
+                                            src="/about/sapphire-yellowsapphire-gems.jpg"
+                                            alt="Vibrant sapphires and natural gemstones"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                        />
+                                    </div>
+                                </div>
+                            </AnimateOnScroll>
                         </div>
                     </div>
                 </section>

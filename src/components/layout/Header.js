@@ -94,7 +94,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
     try {
       const data = await apiRequest("/api/order/myOrders");
       const orders =
-        data?.data?.orders || data?.data || data?.orders || (Array.isArray(data) ? data : []);
+        data?.data?.orders ||
+        data?.data ||
+        data?.orders ||
+        (Array.isArray(data) ? data : []);
       if (orders.length > 0) {
         const latest = orders[0];
         setRecentOrder({
@@ -150,7 +153,8 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
       setJewelryTab(getDiamondType());
     };
     window.addEventListener("diamondTypeChanged", handleDiamondTypeChange);
-    return () => window.removeEventListener("diamondTypeChanged", handleDiamondTypeChange);
+    return () =>
+      window.removeEventListener("diamondTypeChanged", handleDiamondTypeChange);
   }, []);
 
   const activeCategories = categoriesList.length > 0 ? categoriesList : [];
@@ -234,21 +238,18 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
 
   return (
     <header
-      className={`${
-        isHome ? "fixed top-0 left-0 right-0" : "sticky top-0"
-      } z-50 w-full font-sans transition-all duration-300 ${
-        isTransparentHero
+      className={`${isHome ? "fixed top-0 left-0 right-0" : "sticky top-0"
+        } z-50 w-full font-sans transition-all duration-300 ${isTransparentHero
           ? "bg-black/25 backdrop-blur-xl border-b border-white/15 text-white"
           : "bg-white/80 backdrop-blur-xl border-b border-neutral-200/60 text-neutral-900 shadow-2xs"
-      }`}
+        }`}
     >
       {promoVisible && (
         <div
-          className={`w-full text-white text-center py-2.5 px-9 sm:px-10 text-[10px] sm:text-xs font-light tracking-wide relative flex items-center justify-center z-50 transition-colors duration-300 ${
-            isTransparentHero
-              ? "bg-black/35 backdrop-blur-md border-b border-white/10"
-              : "bg-[#0E0E0E]"
-          }`}
+          className={`w-full text-white text-center py-2.5 px-9 sm:px-10 text-[10px] sm:text-xs font-light tracking-wide relative flex items-center justify-center z-50 transition-colors duration-300 ${isTransparentHero
+            ? "bg-black/35 backdrop-blur-md border-b border-white/10"
+            : "bg-[#0E0E0E]"
+            }`}
         >
           <span>
             Exclusive offer for new customers: enjoy a 20% discount on your
@@ -269,11 +270,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-1 sm:p-2 md:hidden focus:outline-none cursor-pointer transition-colors ${
-              isTransparentHero
-                ? "text-white hover:text-white/80"
-                : "text-neutral-700 hover:text-neutral-900"
-            }`}
+            className={`p-1 sm:p-2 md:hidden focus:outline-none cursor-pointer transition-colors ${isTransparentHero
+              ? "text-white hover:text-white/80"
+              : "text-neutral-700 hover:text-neutral-900"
+              }`}
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
@@ -286,19 +286,12 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <button
-                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 cursor-pointer ${
-                  isTransparentHero
-                    ? "text-white/90 hover:text-white"
-                    : "text-neutral-800 hover:text-neutral-950"
-                }`}
-              >
+              <button className="nav-link-animated flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-all duration-300 cursor-pointer pb-1">
                 <span>Jewelry</span>
                 <FaChevronDown
                   size={7}
-                  className={`transition-transform duration-300 ${
-                    isTransparentHero ? "text-white/70" : "text-neutral-400"
-                  } ${isJewelryHovered ? "rotate-180" : ""}`}
+                  className={`text-neutral-400 transition-transform duration-300 ${isJewelryHovered ? "rotate-180" : ""
+                    }`}
                 />
               </button>
 
@@ -311,7 +304,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                 <div className="flex justify-center border-b border-neutral-100 pb-4 mb-6 gap-8 w-full">
                   <button
                     onClick={() => handleTabClick("labgrown")}
-                    className={`text-[11px] font-medium tracking-[0.2em] uppercase transition-all pb-2 border-b-2 cursor-pointer ${jewelryTab === "labgrown"
+                    className={`nav-link-animated text-[11px] font-medium tracking-[0.2em] uppercase transition-all pb-2 border-b-2 cursor-pointer ${jewelryTab === "labgrown"
                       ? "border-neutral-900 text-neutral-900 font-medium"
                       : "border-transparent text-neutral-400 hover:text-neutral-600"
                       }`}
@@ -320,7 +313,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                   </button>
                   <button
                     onClick={() => handleTabClick("natural")}
-                    className={`text-[11px] font-medium tracking-[0.2em] uppercase transition-all pb-2 border-b-2 cursor-pointer ${jewelryTab === "natural"
+                    className={`nav-link-animated text-[11px] font-medium tracking-[0.2em] uppercase transition-all pb-2 border-b-2 cursor-pointer ${jewelryTab === "natural"
                       ? "border-neutral-900 text-neutral-900 font-medium"
                       : "border-transparent text-neutral-400 hover:text-neutral-600"
                       }`}
@@ -333,11 +326,11 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                 <div className="grid grid-cols-6 gap-8 w-full">
                   {activeCategories.map((cat) => (
                     <div key={cat.name} className="space-y-4">
-                      <h4 className="text-[11px] lg:text-xs xl:text-base font-medium tracking-wider text-neutral-900 uppercase border-b border-neutral-100 pb-1">
+                      <h4 className="w-fit text-[11px] lg:text-xs xl:text-base font-medium tracking-wider text-neutral-900 uppercase border-b border-neutral-100 pb-1">
                         <Link
                           href={`/category/${cat?.slug}`}
                           onClick={() => setIsJewelryHovered(false)}
-                          className="hover:text-neutral-500 transition-colors"
+                          className="nav-link-animated hover:text-neutral-500 transition-colors"
                         >
                           {getDisplayCategoryName(cat.name)}
                         </Link>
@@ -350,7 +343,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                                 <Link
                                   href={`/category/${cat?.slug}/${sub?.slug}`}
                                   onClick={() => setIsJewelryHovered(false)}
-                                  className="hover:text-neutral-900 transition-colors block py-0.5"
+                                  className="nav-link-animated w-fit hover:text-neutral-900 transition-colors block py-0.5"
                                 >
                                   {sub.name}
                                 </Link>
@@ -366,11 +359,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
             {/* Diamond */}
             <Link
               href="/diamonds"
-              className={`text-[11px] sm:text-xs xl:text-xs font-medium tracking-widest uppercase transition-colors ${
-                isTransparentHero
-                  ? "text-white/90 hover:text-white"
-                  : "text-neutral-800 hover:text-neutral-950"
-              }`}
+              className={`text-[11px] sm:text-xs xl:text-xs font-medium tracking-widest uppercase transition-colors ${isTransparentHero
+                ? "text-white/90 hover:text-white"
+                : "text-neutral-800 hover:text-neutral-950"
+                }`}
             >
               Diamond
             </Link>
@@ -382,18 +374,16 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               onMouseLeave={handleAboutMouseLeave}
             >
               <button
-                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 cursor-pointer ${
-                  isTransparentHero
-                    ? "text-white/90 hover:text-white"
-                    : "text-neutral-800 hover:text-neutral-950"
-                }`}
+                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 cursor-pointer ${isTransparentHero
+                  ? "text-white/90 hover:text-white"
+                  : "text-neutral-800 hover:text-neutral-950"
+                  }`}
               >
                 <span>About</span>
                 <FaChevronDown
                   size={7}
-                  className={`transition-transform duration-300 ${
-                    isTransparentHero ? "text-white/70" : "text-neutral-400"
-                  } ${isAboutHovered ? "rotate-180" : ""}`}
+                  className={`transition-transform duration-300 ${isTransparentHero ? "text-white/70" : "text-neutral-400"
+                    } ${isAboutHovered ? "rotate-180" : ""}`}
                 />
               </button>
 
@@ -432,50 +422,46 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                   </li>
                 </ul>
               </div>
-            </div>
-          </nav>
-        </div>
+            </div >
+          </nav >
+        </div >
 
         {/* Center: Brand Logo Text */}
-        <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
+        < div className="absolute left-1/2 -translate-x-1/2 flex items-center" >
           <Link href="/">
             <span
-              className={`text-[10px] min-[375px]:text-xs sm:text-lg md:text-2xl font-light tracking-[0.1em] sm:tracking-[0.3em] pl-[0.1em] sm:pl-[0.3em] transition-colors uppercase block select-none ${
-                isTransparentHero
-                  ? "text-white hover:text-white/80"
-                  : "text-neutral-900 hover:text-neutral-700"
-              }`}
+              className={`text-[10px] min-[375px]:text-xs sm:text-lg md:text-2xl font-light tracking-[0.1em] sm:tracking-[0.3em] pl-[0.1em] sm:pl-[0.3em] transition-colors uppercase block select-none ${isTransparentHero
+                ? "text-white hover:text-white/80"
+                : "text-neutral-900 hover:text-neutral-700"
+                }`}
             >
               DNDIAMONDS
             </span>
           </Link>
-        </div>
+        </div >
 
         <div className="flex items-center gap-1 sm:gap-2.5 md:gap-3">
           {/* Search Bar */}
           <div
-            className={`hidden sm:flex items-center border-b py-1 mr-2 transition-colors ${
-              isTransparentHero ? "border-white/30" : "border-neutral-200"
-            }`}
+            className={`hidden sm:flex items-center border-b py-1 mr-2 transition-colors ${isTransparentHero ? "border-white/30" : "border-neutral-200"
+              }`}
           >
             <input
               type="text"
               placeholder="Search"
               onClick={() => setSearchOpen(true)}
-              className={`bg-transparent text-xs xl:text-sm w-36 transition-all duration-300 focus:outline-none font-light ${
-                isTransparentHero
-                  ? "text-white placeholder-white/70"
-                  : "text-neutral-800 placeholder-neutral-400"
-              }`}
+              className={`bg-transparent text-xs xl:text-sm w-36 transition-all duration-300 focus:outline-none font-light ${isTransparentHero
+                ? "text-white placeholder-white/70"
+                : "text-neutral-800 placeholder-neutral-400"
+                }`}
               readOnly
             />
             <button
               onClick={() => setSearchOpen(true)}
-              className={`cursor-pointer transition-colors ${
-                isTransparentHero
-                  ? "text-white/80 hover:text-white"
-                  : "text-neutral-500 hover:text-neutral-800"
-              }`}
+              className={`cursor-pointer transition-colors ${isTransparentHero
+                ? "text-white/80 hover:text-white"
+                : "text-neutral-500 hover:text-neutral-800"
+                }`}
               aria-label="Search Catalog"
             >
               <FaSearch size={12} />
@@ -484,11 +470,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
 
           <button
             onClick={() => setSearchOpen(true)}
-            className={`sm:hidden p-1 cursor-pointer transition-colors ${
-              isTransparentHero
-                ? "text-white hover:text-white/80"
-                : "text-neutral-700 hover:text-neutral-900"
-            }`}
+            className={`sm:hidden p-1 cursor-pointer transition-colors ${isTransparentHero
+              ? "text-white hover:text-white/80"
+              : "text-neutral-700 hover:text-neutral-900"
+              }`}
             aria-label="Search Catalog"
           >
             <FaSearch size={14} />
@@ -497,21 +482,19 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* 1. Cart */}
           <button
             onClick={onOpenCart}
-            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-              isTransparentHero
-                ? "text-white/90 hover:text-white"
-                : "text-neutral-700 hover:text-neutral-900"
-            }`}
+            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isTransparentHero
+              ? "text-white/90 hover:text-white"
+              : "text-neutral-700 hover:text-neutral-900"
+              }`}
             aria-label="View Cart"
           >
             <FaShoppingBag size={16} className="shrink-0" />
             {cart?.items?.length > 0 && (
               <span
-                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${
-                  isTransparentHero
-                    ? "bg-white text-neutral-900"
-                    : "bg-neutral-900 text-white"
-                }`}
+                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${isTransparentHero
+                  ? "bg-white text-neutral-900"
+                  : "bg-neutral-900 text-white"
+                  }`}
               >
                 {totalItems}
               </span>
@@ -521,21 +504,19 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* 2. Wishlist */}
           <button
             onClick={onOpenWishlist}
-            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-              isTransparentHero
-                ? "text-white/90 hover:text-white"
-                : "text-neutral-700 hover:text-neutral-900"
-            }`}
+            className={`relative p-1.5 sm:p-2.5 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${isTransparentHero
+              ? "text-white/90 hover:text-white"
+              : "text-neutral-700 hover:text-neutral-900"
+              }`}
             aria-label="View Wishlist"
           >
             <FaHeart size={16} className="shrink-0" />
             {wishlistTotal > 0 && (
               <span
-                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${
-                  isTransparentHero
-                    ? "bg-white text-neutral-900"
-                    : "bg-neutral-900 text-white"
-                }`}
+                className={`absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[8px] font-medium shadow-xs ${isTransparentHero
+                  ? "bg-white text-neutral-900"
+                  : "bg-neutral-900 text-white"
+                  }`}
               >
                 {wishlistTotal}
               </span>
@@ -545,7 +526,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {/* 3. Profile */}
           <div
             className="relative group hidden md:block"
-            onMouseEnter={fetchRecentOrder}
+          // onMouseEnter={fetchRecentOrder}
           >
             <button
               onClick={() => {
@@ -554,11 +535,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                   openModal();
                 }
               }}
-              className={`p-2 transition-colors cursor-pointer ${
-                isTransparentHero
-                  ? "text-white/90 hover:text-white"
-                  : "text-neutral-700 hover:text-neutral-900"
-              }`}
+              className={`p-2 transition-colors cursor-pointer ${isTransparentHero
+                ? "text-white/90 hover:text-white"
+                : "text-neutral-700 hover:text-neutral-900"
+                }`}
               aria-label="Account Menu"
             >
               <FaUser
@@ -655,25 +635,22 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           {mounted && (
             <div className="relative group hidden md:block">
               <button
-                className={`flex items-center gap-0.5 p-2 transition-colors text-[10px] lg:text-xs xl:text-sm font-medium tracking-wider uppercase cursor-pointer ${
-                  isTransparentHero
-                    ? "text-white/90 hover:text-white"
-                    : "text-neutral-700 hover:text-neutral-900"
-                }`}
+                className={`flex items-center gap-0.5 p-2 transition-colors text-[10px] lg:text-xs xl:text-sm font-medium tracking-wider uppercase cursor-pointer ${isTransparentHero
+                  ? "text-white/90 hover:text-white"
+                  : "text-neutral-700 hover:text-neutral-900"
+                  }`}
                 aria-label="Country Selector"
               >
                 <FaMapMarkerAlt
                   size={11}
-                  className={`mr-0.5 ${
-                    isTransparentHero ? "text-white/80" : "text-neutral-500"
-                  }`}
+                  className={`mr-0.5 ${isTransparentHero ? "text-white/80" : "text-neutral-500"
+                    }`}
                 />
                 <span>{region}</span>
                 <FaChevronDown
                   size={5}
-                  className={`group-hover:rotate-180 transition-transform duration-300 ml-0.5 ${
-                    isTransparentHero ? "text-white/70" : "text-neutral-400"
-                  }`}
+                  className={`group-hover:rotate-180 transition-transform duration-300 ml-0.5 ${isTransparentHero ? "text-white/70" : "text-neutral-400"
+                    }`}
                 />
               </button>
               <div className="absolute right-0 top-full hidden group-hover:block w-44 bg-white/95 backdrop-blur-xl border border-neutral-100 rounded-sm p-1.5 shadow-md animate-fade-in z-50 text-neutral-900">
@@ -700,7 +677,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
             </div>
           )}
         </div>
-      </div>
+      </div >
       {mobileMenuOpen && (
         <div className="md:hidden absolute top-full left-0 w-full border-b border-neutral-200 bg-white px-6 py-4 shadow-lg animate-fade-in text-left z-50 max-h-[80vh] overflow-y-auto">
           <nav className="flex flex-col gap-4">
@@ -885,9 +862,13 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                       <p className="text-[11px] font-semibold text-neutral-900 mt-0.5">
                         {user.name || "Customer"}
                       </p>
-                      <p className="text-[10px] text-neutral-500">{user.email}</p>
+                      <p className="text-[10px] text-neutral-500">
+                        {user.email}
+                      </p>
                       {user.phone && (
-                        <p className="text-[10px] text-neutral-500">{user.phone}</p>
+                        <p className="text-[10px] text-neutral-500">
+                          {user.phone}
+                        </p>
                       )}
                     </div>
 
@@ -897,7 +878,9 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                           My Orders
                         </p>
                         <div className="text-[10px] text-neutral-700 mt-1 bg-neutral-50 p-2 rounded-xs border border-neutral-100">
-                          <span className="font-semibold">Order #{recentOrder.id.slice(-6)}</span>
+                          <span className="font-semibold">
+                            Order #{recentOrder.id.slice(-6)}
+                          </span>
                           <div className="flex justify-between items-center text-neutral-500 mt-0.5">
                             <span>Status: {recentOrder.status}</span>
                             <span>{recentOrder.date}</span>
@@ -966,97 +949,100 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
             </div>
           </nav>
         </div>
-      )}
-      {searchOpen && (
-        <div className="absolute top-full left-0 w-full bg-white border-b border-neutral-200 shadow-xl z-40 p-4 animate-fade-in">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="mx-auto max-w-3xl flex gap-3"
-          >
-            <div className="relative flex-1">
-              <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-sm" />
-              <input
-                type="text"
-                placeholder="Search products, collections, shapes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-neutral-50 border border-neutral-200 rounded-sm py-3 pl-11 pr-4 text-xs focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-transparent transition-all"
-                autoFocus
-              />
-            </div>
-            <button
-              type="submit"
-              className="btn-apollonian-solid px-6 py-3 text-xs font-medium cursor-pointer"
+      )
+      }
+      {
+        searchOpen && (
+          <div className="absolute top-full left-0 w-full bg-white border-b border-neutral-200 shadow-xl z-40 p-4 animate-fade-in">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="mx-auto max-w-3xl flex gap-3"
             >
-              Search
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSearchOpen(false);
-                setSearchQuery("");
-              }}
-              className="p-3 text-neutral-400 hover:text-neutral-600 cursor-pointer"
-            >
-              <FaTimes size={16} />
-            </button>
-          </form>
-          {/* Instant Search Results Dropdown */}
-          {searchQuery.trim() !== "" && (
-            <div className="mx-auto max-w-3xl mt-3 bg-white border border-neutral-100 shadow-lg divide-y divide-neutral-50 overflow-hidden rounded-sm">
-              {filteredSearchItems.length > 0 ? (
-                filteredSearchItems.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={
-                      item.shape
-                        ? `/diamonds?search=${item.id}`
-                        : `/category/${item.id}`
-                    }
-                    onClick={() => {
-                      setSearchOpen(false);
-                      setSearchQuery("");
-                    }}
-                    className="flex items-center gap-4 px-4 py-3 hover:bg-neutral-50 transition-colors"
-                  >
-                    {item.image && !item.image.includes("http") ? (
-                      <div className="h-10 w-10 bg-neutral-50 rounded-sm border border-neutral-100 flex items-center justify-center text-primary font-medium text-xs uppercase">
-                        {item.category.charAt(0)}
+              <div className="relative flex-1">
+                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 text-sm" />
+                <input
+                  type="text"
+                  placeholder="Search products, collections, shapes..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full bg-neutral-50 border border-neutral-200 rounded-sm py-3 pl-11 pr-4 text-xs focus:outline-none focus:ring-1 focus:ring-neutral-400 focus:border-transparent transition-all"
+                  autoFocus
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn-apollonian-solid px-6 py-3 text-xs font-medium cursor-pointer"
+              >
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  setSearchQuery("");
+                }}
+                className="p-3 text-neutral-400 hover:text-neutral-600 cursor-pointer"
+              >
+                <FaTimes size={16} />
+              </button>
+            </form>
+            {/* Instant Search Results Dropdown */}
+            {searchQuery.trim() !== "" && (
+              <div className="mx-auto max-w-3xl mt-3 bg-white border border-neutral-100 shadow-lg divide-y divide-neutral-50 overflow-hidden rounded-sm">
+                {filteredSearchItems.length > 0 ? (
+                  filteredSearchItems.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={
+                        item.shape
+                          ? `/diamonds?search=${item.id}`
+                          : `/category/${item.id}`
+                      }
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                      }}
+                      className="flex items-center gap-4 px-4 py-3 hover:bg-neutral-50 transition-colors"
+                    >
+                      {item.image && !item.image.includes("http") ? (
+                        <div className="h-10 w-10 bg-neutral-50 rounded-sm border border-neutral-100 flex items-center justify-center text-primary font-medium text-xs uppercase">
+                          {item.category.charAt(0)}
+                        </div>
+                      ) : (
+                        <img
+                          src={
+                            item.image ||
+                            "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=80&fit=crop"
+                          }
+                          alt={item.title}
+                          className="h-10 w-10 object-cover rounded-sm border border-neutral-100"
+                        />
+                      )}
+                      <div className="text-left">
+                        <p className="text-xs font-medium text-neutral-800">
+                          {item.title}
+                        </p>
+                        <p className="text-[9px] text-neutral-400 font-medium uppercase tracking-wider">
+                          {item.category || item.shape + " Cut Diamond"}
+                        </p>
                       </div>
-                    ) : (
-                      <img
-                        src={
-                          item.image ||
-                          "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?w=80&fit=crop"
-                        }
-                        alt={item.title}
-                        className="h-10 w-10 object-cover rounded-sm border border-neutral-100"
-                      />
-                    )}
-                    <div className="text-left">
-                      <p className="text-xs font-medium text-neutral-800">
-                        {item.title}
-                      </p>
-                      <p className="text-[9px] text-neutral-400 font-medium uppercase tracking-wider">
-                        {item.category || item.shape + " Cut Diamond"}
-                      </p>
-                    </div>
-                    <div className="ml-auto text-xs font-medium text-neutral-900">
-                      {formatPrice(item.price)}
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="px-4 py-4 text-center text-xs text-neutral-400 font-medium">
-                  No direct matches found. Press Enter to search overall.
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
+                      <div className="ml-auto text-xs font-medium text-neutral-900">
+                        {formatPrice(item.price)}
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="px-4 py-4 text-center text-xs text-neutral-400 font-medium">
+                    No direct matches found. Press Enter to search overall.
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      }
       {/* 5. Luxury Authentication Modal */}
       <AuthModal />
-    </header>
+    </header >
   );
 }

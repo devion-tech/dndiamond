@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   FaFacebook,
@@ -9,20 +9,13 @@ import {
   FaYoutube,
   FaLinkedin,
 } from "react-icons/fa";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchCategories } from "@/redux/categorySlice";
 import { useStore } from "@/context/StoreContext";
-
-const getDBCategory = (apiName) => {
-  const lower = apiName.toLowerCase();
-  if (lower === "ring") return "Ring";
-  if (lower === "earring") return "Earring";
-  if (lower === "bracelets" || lower === "bracelet") return "Bracelet & Bangle";
-  if (lower === "necklace") return "Necklace";
-  if (lower === "pendant") return "Pendant";
-  return apiName;
-};
+import DottedWordmark from "../ui/DottedWordmark";
 
 const getDisplayCategoryName = (apiName) => {
+  if (!apiName) return "";
   const lower = apiName.toLowerCase();
   if (lower === "ring") return "Rings";
   if (lower === "earring") return "Earrings";
@@ -33,19 +26,29 @@ const getDisplayCategoryName = (apiName) => {
 };
 
 export default function Footer() {
-  const { items: apiCategories } = useSelector((state) => state.categories);
-  const { region } = useStore();
-  const [mounted, setMounted] = useState(false);
+  const dispatch = useDispatch();
+  const { items: apiCategories, loading: categoriesLoading } = useSelector(
+    (state) => state.categories
+  );
+  const { region, saveRegion } = useStore();
+  const mounted = useSyncExternalStore(
+    () => () => { },
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!apiCategories || apiCategories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, apiCategories]);
 
   const activeRegion = mounted ? region : "HK";
 
   // Accordion toggle state for mobile view
   const [openSections, setOpenSections] = useState({
     shop: false,
+    diamonds: false,
     about: false,
     services: false,
     locations: false,
@@ -85,30 +88,21 @@ export default function Footer() {
     }
   };
 
-  // Fallback static categories in case Redux is not populated yet
-  const fallbackCategories = [
-    { name: "Rings", slug: "ring" },
-    { name: "Earrings", slug: "earring" },
-    { name: "Necklaces", slug: "necklace" },
-    { name: "Bracelets & Bangles", slug: "bracelet" },
-    { name: "Pendants", slug: "pendant" },
-  ];
-
   const categoriesList =
     apiCategories && apiCategories.length > 0
       ? apiCategories.map((cat) => ({
         name: getDisplayCategoryName(cat.name),
         slug: cat.slug,
       }))
-      : fallbackCategories;
+      : [];
 
   return (
     <footer className="bg-[#0B0B0B] text-white font-sans pt-16 pb-10 text-left">
-      <div className="mx-auto max-w-[1760px] px-4 sm:px-8 lg:px-12 xl:px-16">
+      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         {/* Footer Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 border-b border-[#1A1A1A] pb-16">
           {/* Column 1: Brand Info */}
-          <div className="lg:col-span-4 space-y-6">
+          <div className="lg:col-span-3 space-y-6">
             <div className="space-y-3">
               <Link href="/" className="inline-block">
                 <span className="text-xl sm:text-2xl font-light tracking-[0.35em] text-white uppercase">
@@ -117,7 +111,7 @@ export default function Footer() {
               </Link>
               <p className="text-xs font-light leading-relaxed max-w-sm text-neutral-400">
                 Ethically sourced diamonds, masterfully crafted bespoke jewelry,
-                and extraordinary designs created to celebrate your life's most
+                and extraordinary designs created to celebrate your life&apos;s most
                 meaningful moments.
               </p>
             </div>
@@ -161,16 +155,16 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Collapsible/Grid Columns (Columns 2-4) */}
-          <div className="lg:col-span-5 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {/* Column 2: Shop Jewelry */}
+          {/* Collapsible/Grid Columns (Columns 2-5) */}
+          <div className="lg:col-span-6 grid grid-cols-1 md:grid-cols-4 gap-6 md:gap-8">
+            {/* Column 2: Shop Jewelry (Dynamic API Categories) */}
             <div className="border-b border-[#1A1A1A] md:border-b-0 pb-4 md:pb-0">
               <button
                 onClick={() => toggleSection("shop")}
                 className="w-full flex justify-between items-center py-2 text-left md:pointer-events-none focus:outline-none group"
               >
                 <h4 className="text-[10px] font-sans font-bold tracking-[0.25em] text-white uppercase">
-                  Shop Jewelry
+                  Jewelry
                 </h4>
                 <span className="text-sm font-light text-neutral-500 md:hidden">
                   {openSections.shop ? "−" : "+"}
@@ -182,30 +176,66 @@ export default function Footer() {
                   : "max-h-0 opacity-0 md:mt-5"
                   }`}
               >
-                <ul className="space-y-3.5 text-xs font-light">
-                  {categoriesList.map((cat) => (
-                    <li key={cat.slug}>
-                      <Link
-                        href={`/category/${cat.slug}`}
-                        className="hover:text-white transition-colors duration-300 block py-0.5"
-                      >
-                        {cat.name}
-                      </Link>
-                    </li>
-                  ))}
+                <ul className="space-y-3.5 text-xs font-light text-neutral-400">
+                  {categoriesLoading && categoriesList.length === 0 ? (
+                    <li className="text-neutral-500 py-0.5">Loading...</li>
+                  ) : (
+                    categoriesList.map((cat) => (
+                      <li key={cat.slug || cat.name}>
+                        <Link
+                          href={`/category/${cat.slug}`}
+                          className="hover:text-white transition-colors duration-300 block py-0.5"
+                        >
+                          {cat.name}
+                        </Link>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </div>
+            </div>
+
+            {/* Column 3: Diamonds (Matches Header Diamond Submenu) */}
+            <div className="border-b border-[#1A1A1A] md:border-b-0 pb-4 md:pb-0">
+              <button
+                onClick={() => toggleSection("diamonds")}
+                className="w-full flex justify-between items-center py-2 text-left md:pointer-events-none focus:outline-none group"
+              >
+                <h4 className="text-[10px] font-sans font-bold tracking-[0.25em] text-white uppercase">
+                  Diamonds
+                </h4>
+                <span className="text-sm font-light text-neutral-500 md:hidden">
+                  {openSections.diamonds ? "−" : "+"}
+                </span>
+              </button>
+              <div
+                className={`overflow-hidden transition-all duration-300 md:max-h-none md:opacity-100 ${openSections.diamonds
+                  ? "max-h-96 opacity-100 mt-4"
+                  : "max-h-0 opacity-0 md:mt-5"
+                  }`}
+              >
+                <ul className="space-y-3.5 text-xs font-light text-neutral-400">
                   <li>
                     <Link
-                      href="/diamonds"
+                      href="/diamonds?origin=natural"
                       className="hover:text-white transition-colors duration-300 block py-0.5"
                     >
-                      Loose Diamonds
+                      Natural Diamond
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/diamonds?origin=labgrown"
+                      className="hover:text-white transition-colors duration-300 block py-0.5"
+                    >
+                      Lab Grown Diamond
                     </Link>
                   </li>
                 </ul>
               </div>
             </div>
 
-            {/* Column 3: About Us */}
+            {/* Column 4: About Us */}
             <div className="border-b border-[#1A1A1A] md:border-b-0 pb-4 md:pb-0">
               <button
                 onClick={() => toggleSection("about")}
@@ -224,7 +254,7 @@ export default function Footer() {
                   : "max-h-0 opacity-0 md:mt-5"
                   }`}
               >
-                <ul className="space-y-3.5 text-xs font-light">
+                <ul className="space-y-3.5 text-xs font-light text-neutral-400">
                   <li>
                     <Link
                       href="/about"
@@ -249,19 +279,11 @@ export default function Footer() {
                       Certification
                     </Link>
                   </li>
-                  <li>
-                    <Link
-                      href="/bespoke"
-                      className="hover:text-white transition-colors duration-300 block py-0.5"
-                    >
-                      Bespoke Design
-                    </Link>
-                  </li>
                 </ul>
               </div>
             </div>
 
-            {/* Column 4: Customer Services */}
+            {/* Column 5: Customer Services */}
             <div className="border-b border-[#1A1A1A] md:border-b-0 pb-4 md:pb-0">
               <button
                 onClick={() => toggleSection("services")}
@@ -280,7 +302,7 @@ export default function Footer() {
                   : "max-h-0 opacity-0 md:mt-5"
                   }`}
               >
-                <ul className="space-y-3.5 text-xs font-light">
+                <ul className="space-y-3.5 text-xs font-light text-neutral-400">
                   <li>
                     <Link
                       href="/contact"
@@ -302,9 +324,8 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Column 5: Locations & Newsletter */}
-          <div className="lg:col-span-3 space-y-8">
-            {/* Locations Column */}
+          {/* Column 6: Locations & Region Selector */}
+          <div className="lg:col-span-3 space-y-6">
             <div>
               <button
                 onClick={() => toggleSection("locations")}
@@ -336,6 +357,30 @@ export default function Footer() {
                     <p>Email: dndiamondshk@yahoo.com</p>
                   </div>
                 )}
+                {mounted && (
+                  <div className="flex items-center gap-2 pt-4 mt-4 border-t border-[#1A1A1A]">
+                    <span className="text-[9px] uppercase tracking-[0.2em] text-neutral-500">
+                      Region:
+                    </span>
+                    {[
+                      { code: "HK", label: "HK" },
+                      { code: "AU", label: "AU" },
+                      { code: "NZ", label: "NZ" },
+                    ].map((reg) => (
+                      <button
+                        key={reg.code}
+                        type="button"
+                        onClick={() => saveRegion(reg.code)}
+                        className={`px-2 py-0.5 text-[10px] tracking-wider uppercase rounded-xs border transition-colors cursor-pointer ${activeRegion === reg.code
+                          ? "border-white text-white bg-white/10"
+                          : "border-neutral-800 text-neutral-500 hover:text-white hover:border-neutral-600"
+                          }`}
+                      >
+                        {reg.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -349,17 +394,31 @@ export default function Footer() {
           </div>
           {/* Legal and Contact Links */}
           <div className="flex flex-wrap items-center gap-6 justify-center md:justify-end">
-            <Link href="/privacy-policy" className="hover:text-white transition-colors duration-300">
+            <Link
+              href="/privacy-policy"
+              className="hover:text-white transition-colors duration-300"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms-of-service" className="hover:text-white transition-colors duration-300">
+            <Link
+              href="/terms-of-service"
+              className="hover:text-white transition-colors duration-300"
+            >
               Terms of Service
             </Link>
-            <Link href="/contact" className="hover:text-white transition-colors duration-300">
+            <Link
+              href="/contact"
+              className="hover:text-white transition-colors duration-300"
+            >
               Support & Inquiries
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Full-Width Dotted Brand Wordmark */}
+      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
+        <DottedWordmark text="DNDIAMONDS" />
       </div>
     </footer>
   );

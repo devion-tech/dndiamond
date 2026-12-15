@@ -278,10 +278,10 @@ function CatalogContent() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-10 relative">
+    <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8  relative">
       {/* Page Header */}
-      <div className="text-center space-y-2 ">
-        <h1 className="text-3xl font-serif font-light text-neutral-900  tracking-widest">
+      <div className="text-center space-y-2 my-6">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-light text-neutral-900  tracking-widest">
           The Jewelry Collection
         </h1>
       </div>

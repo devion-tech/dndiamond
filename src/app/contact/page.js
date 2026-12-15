@@ -257,7 +257,7 @@ export default function ContactPage() {
                         <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase block">
                             RESERVATIONS
                         </span>
-                        <h1 className="text-4xl sm:text-6xl font-serif font-light tracking-wide text-white leading-tight">
+                        <h1 className="text-2xl sm:text-6xl font-serif font-light tracking-wide text-white leading-tight">
                             Connect With Our Concierge
                         </h1>
                         <div className="w-16 h-[1px] bg-neutral-500 mx-auto my-3" />
@@ -545,7 +545,7 @@ export default function ContactPage() {
                                 <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-500 uppercase block">
                                     {selectedRoom.label}
                                 </span>
-                                <h3 className="font-serif text-3xl font-light text-neutral-900 leading-tight">
+                                <h3 className="font-serif text-2xl sm:text-3xl font-light text-neutral-900 leading-tight">
                                     {selectedRoom.name}
                                 </h3>
                                 <p className="text-neutral-600 font-sans text-xs sm:text-sm leading-relaxed">
@@ -601,7 +601,7 @@ export default function ContactPage() {
                             <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-550 uppercase block">
                                 ASSISTANCE
                             </span>
-                            <h2 className="text-3xl font-serif font-light text-neutral-900">
+                            <h2 className="text-2xl sm:text-3xl font-serif font-light text-neutral-900">
                                 Frequently Asked Questions
                             </h2>
                             <div className="w-12 h-[1px] bg-neutral-800 mx-auto mt-3" />

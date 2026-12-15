@@ -136,8 +136,19 @@
 }
 
 /* Base resets & styles */
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 72px;
+  overscroll-behavior-y: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background-color: var(--brand-slate-background);
   color: var(--brand-primary);
   min-height: 100vh;
   display: flex;
@@ -187,4 +198,26 @@ h6 {
 
 .backface-hidden {
   backface-visibility: hidden;
+}
+
+/* Animated underline for nav items */
+.nav-link-animated {
+  position: relative;
+}
+
+.nav-link-animated::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--brand-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-link-animated:hover::after {
+  transform: scaleX(1);
 }

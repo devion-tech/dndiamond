@@ -6,6 +6,10 @@ import Layout from "@/components/layout/Layout";
 import { useStore } from "@/context/StoreContext";
 import CategoryCarousel from "@/components/ui/CategoryCarousel";
 import ExploreDiamonds from "@/components/ui/ExploreDiamonds";
+import DiamondStatement from "@/components/ui/DiamondStatement";
+import DiamondLegacyHero from "@/components/ui/DiamondLegacyHero";
+import OurStorySection from "@/components/ui/OurStorySection";
+import RecentBlogSection from "@/components/ui/RecentBlogSection";
 import ProductCard from "@/components/ui/ProductCard";
 import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 import { useDispatch, useSelector } from "react-redux";
@@ -73,15 +77,14 @@ function BestSellersGrid() {
   const { bestProducts } = useSelector((state) => state.landing);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
-  const [swiperInitialized, setSwiperInitialized] = useState(false);
 
   if (!bestProducts || bestProducts.length === 0) return null;
 
   return (
     <div className="space-y-10">
       {/* Category-style Section Header with Navigation Arrows on the right */}
-      <div className="flex items-end justify-between border-b border-neutral-100 pb-6">
-        <div className="text-left space-y-2">
+      <div className="flex items-end justify-between gap-4 border-b border-neutral-100 pb-6">
+        <div className="text-left space-y-2 min-w-0">
           <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
             Curated Favorites
           </span>
@@ -91,7 +94,7 @@ function BestSellersGrid() {
         </div>
 
         {/* Navigation Arrow buttons */}
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
           <button
             ref={prevRef}
             className="w-10 h-10 rounded-full border border-neutral-900/10 hover:border-neutral-900/30 bg-white text-neutral-900 flex items-center justify-center transition-all duration-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-50 active:scale-95 shadow-2xs"
@@ -119,21 +122,18 @@ function BestSellersGrid() {
         <div className="relative w-full">
           <Swiper
             modules={[Navigation, Autoplay]}
-            onInit={(swiper) => {
+            onBeforeInit={(swiper) => {
               swiper.params.navigation.prevEl = prevRef.current;
               swiper.params.navigation.nextEl = nextRef.current;
-              swiper.navigation.init();
-              swiper.navigation.update();
-              setSwiperInitialized(true);
             }}
-            spaceBetween={20}
-            slidesPerView={2}
+            spaceBetween={12}
+            slidesPerView={1.35}
             autoplay={{ delay: 6000, disableOnInteraction: false }}
             breakpoints={{
-              640: { slidesPerView: 2 },
-              768: { slidesPerView: 3 },
-              1024: { slidesPerView: 4 },
-              1280: { slidesPerView: 6 },
+              480: { slidesPerView: 2, spaceBetween: 16 },
+              768: { slidesPerView: 3, spaceBetween: 20 },
+              1024: { slidesPerView: 4, spaceBetween: 20 },
+              1280: { slidesPerView: 6, spaceBetween: 20 },
             }}
             className="bestsellers-swiper py-2"
           >
@@ -153,24 +153,39 @@ function BestSellersGrid() {
 
 const FAQ_ITEMS = [
   {
-    question: "How long does delivery take?",
+    category: "Diamonds",
+    question: "What is the difference between Natural and Lab-Grown Diamonds on your site?",
     answer:
-      "Standard delivery takes 5–7 business days. Express shipping (2–3 days) is available at checkout.",
+      "We offer both earth-mined Natural Diamonds and ethically created Lab-Grown Diamonds, each graded by GIA, IGI, or HRD. You can browse each collection from the Diamond menu in the header, compare up to 4 stones side by side, and inspect stones with interactive 360° views.",
+    link: { label: "Explore Natural Diamonds", href: "/diamonds?origin=natural" },
   },
   {
-    question: "Are your jewellery pieces certified and hallmarked?",
+    category: "Certification",
+    question: "Are your diamonds and jewelry pieces certified and hallmarked?",
     answer:
-      "Yes, all our jewellery pieces are officially certified and hallmarked. Every diamond above 0.5 carats is accompanied by an original GIA or IGI certificate, ensuring its color, clarity, cut, and weight are verified to international standards.",
+      "Yes. All loose diamonds include an official GIA, IGI, or HRD grading report, and our fine jewelry is crafted and hallmarked in solid 14K, 18K gold, or platinum.",
+    link: { label: "View Certification Standards", href: "/certification" },
   },
   {
-    question: "Can I request a bespoke piece?",
+    category: "Bespoke",
+    question: "Can I request a bespoke ring or custom diamond sourcing?",
     answer:
-      "Absolutely. We specialise in custom fine jewellery. You can collaborate directly with our designers and master craftspeople to create a unique piece from select diamonds and precious metals. Please visit our Bespoke section or schedule a consultation.",
+      "Absolutely. Visit our Bespoke page to customize your diamond shape, origin, and metal setting, or use the Custom Sourcing Inquiry on the Diamonds page and our Hong Kong gemologists will source your exact stone within 24 hours.",
+    link: { label: "Start Bespoke Design", href: "/bespoke" },
   },
   {
-    question: "What is your return policy?",
+    category: "Account & Enquiry",
+    question: "How do Wishlist and WhatsApp enquiries work?",
     answer:
-      "We offer a 15-day return policy for standard, non-customised jewellery items in their original, unworn condition. Customised and bespoke designs are final sale due to their unique, individual nature, but are covered under our lifetime craftsmanship warranty.",
+      "Sign in to save diamonds and jewelry to your Wishlist across devices or send direct WhatsApp enquiries to our Hong Kong Central Atelier concierge.",
+    link: { label: "Browse Lab-Grown Diamonds", href: "/diamonds?origin=labgrown" },
+  },
+  {
+    category: "Orders & Returns",
+    question: "How long does insured delivery take, and what is your return policy?",
+    answer:
+      "Standard insured delivery takes 5–7 business days (with 2–3 day express courier at checkout), and you can track your orders anytime. Standard, non-customized jewelry has a 15-day return policy, while bespoke designs are final sale and backed by our lifetime craftsmanship warranty.",
+    link: { label: "View My Orders", href: "/orders" },
   },
 ];
 
@@ -178,32 +193,46 @@ function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section className="w-full bg-[#FAFAFA] border-y border-neutral-100 py-16 lg:py-24 px-4 sm:px-8 lg:px-16">
-      <div className="mx-auto max-w-[1200px]">
-        <div className="text-center space-y-3 mb-12">
+    <section className="relative w-full bg-gradient-to-b from-[#FAFAFA] via-[#F3F1EC] to-[#FAFAFA] border-y border-neutral-100 py-14 sm:py-16 lg:py-24 overflow-hidden">
+      {/* Subtle ambient glow for glassmorphism depth */}
+      <div className="pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 right-1/4 h-72 w-72 rounded-full bg-neutral-200/50 blur-3xl" />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
+        <div className="text-center space-y-3 mb-10">
           <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
             Frequently Asked Questions
           </span>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light tracking-wide text-neutral-900">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light tracking-wide text-neutral-900">
             Client Guidance &amp; Policies
           </h2>
+          <p className="text-xs sm:text-sm text-neutral-500 font-light max-w-xl mx-auto">
+            Everything you need to know about our natural &amp; lab-grown diamonds,
+            certification, bespoke design, and insured delivery.
+          </p>
         </div>
 
-        <div className="space-y-4 max-w-3xl mx-auto text-left">
+        <div className="space-y-3.5 max-w-3xl mx-auto text-left">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
             return (
               <div
-                key={idx}
-                className="bg-white border border-neutral-200/80 rounded-xl overflow-hidden shadow-2xs transition-all duration-300"
+                key={item.question}
+                className="bg-white/75 backdrop-blur-md border border-white/90 rounded-xl overflow-hidden shadow-[0_8px_30px_rgba(18,18,18,0.04)] transition-all duration-300 hover:bg-white/90"
               >
                 <button
+                  type="button"
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                   className="w-full p-5 sm:p-6 text-left flex justify-between items-center gap-4 cursor-pointer focus:outline-none"
                 >
-                  <span className="font-serif text-base sm:text-lg text-neutral-900 font-normal">
-                    {item.question}
-                  </span>
+                  <div className="space-y-1">
+                    <span className="block text-[9.5px] font-sans font-semibold uppercase tracking-[0.2em] text-[#9E6E58]">
+                      {item.category}
+                    </span>
+                    <span className="block font-serif text-base sm:text-lg text-neutral-900 font-normal">
+                      {item.question}
+                    </span>
+                  </div>
                   <span
                     className={`text-neutral-400 text-sm transform transition-transform duration-300 shrink-0 ${isOpen ? "rotate-180 text-neutral-900" : ""}`}
                   >
@@ -211,8 +240,17 @@ function FAQSection() {
                   </span>
                 </button>
                 {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 pt-0 border-t border-neutral-100/60 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed">
-                    {item.answer}
+                  <div className="px-5 sm:px-6 pb-6 pt-3 border-t border-neutral-200/50 text-xs sm:text-sm text-neutral-600 font-light leading-relaxed space-y-3">
+                    <p>{item.answer}</p>
+                    {item.link && (
+                      <Link
+                        href={item.link.href}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-[#9E6E58] hover:text-neutral-900 transition-colors"
+                      >
+                        <span>{item.link.label}</span>
+                        <span>→</span>
+                      </Link>
+                    )}
                   </div>
                 )}
               </div>
@@ -226,43 +264,46 @@ function FAQSection() {
 
 function GoldShowcaseSection() {
   return (
-    <section className="w-full bg-[#F5F2EB] lg:bg-transparent overflow-hidden my-6 sm:my-10 px-4 sm:px-8 lg:px-0">
-      <div className="mx-auto w-full max-w-[1760px] grid grid-cols-1 lg:grid-cols-2 rounded-2xl bg-[#F5F2EB] overflow-hidden">
-        {/* Left Column: Text Content */}
-        <div className="flex flex-col justify-center items-start px-6 sm:px-12 md:px-20 lg:px-24 py-12 sm:py-16 lg:py-24 text-left">
-          <AnimateOnScroll direction="up" delay={100}>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-light text-neutral-900 leading-tight tracking-wide">
-              Diamond Jewellery For Every Event
-            </h2>
-            <p className="mt-4 sm:mt-6 font-sans text-xs sm:text-sm md:text-base font-light text-neutral-600 leading-relaxed max-w-md">
-              We provide elegant, high-quality gold jewelry that speaks to your sense of style and identity.
-            </p>
-            <div className="mt-8">
-              <Link
-                href="/shop"
-                className="inline-flex justify-center items-center px-8 py-3.5 bg-black hover:bg-[#322520] text-white transition-colors text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] rounded-full shadow-xs cursor-pointer animate-duration-300"
-              >
-                Shop Collection
-              </Link>
-            </div>
-          </AnimateOnScroll>
-        </div>
-
-        {/* Right Column: Stacked Images */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-2 p-2 sm:p-4 lg:p-0">
-          <div className="aspect-[3/2] sm:aspect-square lg:aspect-auto lg:h-[350px] xl:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden">
-            <img
-              src="/about/woman-hand-near-lips.jpg"
-              alt="Model wearing golden rings and earrings"
-              className="w-full h-full object-cover transition-transform duration-[8000ms] hover:scale-105"
-            />
+    <section className="w-full lg:bg-transparent overflow-hidden py-8 sm:py-12">
+      <div className="relative mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 rounded-2xl overflow-hidden bg-white/60 border border-neutral-100">
+          {/* Left Column: Text Content inside Frosted Glass Panel */}
+          <div className="relative z-10 flex flex-col justify-center items-start p-4 sm:p-6 md:p-10 text-left">
+            <AnimateOnScroll direction="up" delay={100}>
+              <div className="backdrop-blur-xl border border-white/75 rounded-2xl p-5 sm:p-10 lg:p-12 shadow-[0_8px_32px_rgba(18,18,18,0.05)]">
+                <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-light text-neutral-900 leading-tight tracking-wide">
+                  Diamond Jewellery For Every Event
+                </h2>
+                <p className="mt-4 sm:mt-6 font-sans text-xs sm:text-sm md:text-base font-light text-neutral-600 leading-relaxed max-w-md">
+                  We provide elegant, high-quality gold jewelry that speaks to your sense of style and identity.
+                </p>
+                <div className="mt-6 sm:mt-8">
+                  <Link
+                    href="/shop"
+                    className="inline-flex justify-center items-center px-7 sm:px-8 py-3 sm:py-3.5 bg-neutral-900/90 backdrop-blur-sm hover:bg-[#322520] text-white transition-colors text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] rounded-full shadow-xs cursor-pointer animate-duration-300"
+                  >
+                    Shop Collection
+                  </Link>
+                </div>
+              </div>
+            </AnimateOnScroll>
           </div>
-          <div className="aspect-[3/2] sm:aspect-square lg:aspect-auto lg:h-[350px] xl:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden">
-            <img
-              src="/about/Rings.jpg"
-              alt="Gold diamond jewelry collection details"
-              className="w-full h-full object-cover transition-transform duration-[8000ms] hover:scale-105"
-            />
+          {/* Right Column: Stacked Images */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 p-4 pt-0 sm:p-6 sm:pt-0 md:p-10 lg:pt-10">
+            <div className="aspect-[3/2] sm:aspect-square lg:aspect-auto lg:h-[350px] xl:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden">
+              <img
+                src="/about/woman-hand-near-lips.jpg"
+                alt="Model wearing golden rings and earrings"
+                className="w-full h-full object-cover transition-transform duration-[8000ms] hover:scale-105"
+              />
+            </div>
+            <div className="aspect-[3/2] sm:aspect-square lg:aspect-auto lg:h-[350px] xl:h-[400px] rounded-xl sm:rounded-2xl overflow-hidden">
+              <img
+                src="/about/Rings.jpg"
+                alt="Gold diamond jewelry collection details"
+                className="w-full h-full object-cover transition-transform duration-[8000ms] hover:scale-105"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -270,289 +311,93 @@ function GoldShowcaseSection() {
   );
 }
 
-const hasSlideText = (slide) => {
-  return !!(
-    (slide?.title && slide.title.trim() !== "") ||
-    (slide?.label && slide.label.trim() !== "") ||
-    (slide?.description && slide.description.trim() !== "")
-  );
-};
+const HERO_WORD_SLIDES = [
+  {
+    eyebrow: "Diamonds • Natural",
+    headline: "Pure, Earth-Mined Brilliance",
+    subtitle: "GIA certified loose diamonds selected for exceptional fire and cut.",
+    ctaLabel: "Explore Natural",
+    ctaHref: "/diamonds?origin=natural",
+    image: "/hero/white-round-diamond.jpg",
+    isCutout: true,
+  },
+  {
+    eyebrow: "Fine Jewelry • Rings",
+    headline: "Crafted in 18K Gold & Diamonds",
+    subtitle: "Timeless solitaire and halo rings designed for life's defining moments.",
+    ctaLabel: "Explore Jewelry",
+    ctaHref: "/shop",
+    image: "/about/category-ring.png",
+    isCutout: false,
+  },
+  {
+    eyebrow: "Diamonds • Lab-Grown",
+    headline: "Architectural Clarity, Ethically Crafted",
+    subtitle: "Identical optical brilliance with IGI & GIA certification.",
+    ctaLabel: "Explore Lab-Grown",
+    ctaHref: "/diamonds?origin=labgrown",
+    image: "/hero/white-emerald-diamond.jpg",
+    isCutout: true,
+  },
+  {
+    eyebrow: "Fine Jewelry • Necklaces",
+    headline: "Modern Heirloom Elegance",
+    subtitle: "Hand-finished fine gold and diamond pieces for effortless luxury.",
+    ctaLabel: "Shop Collection",
+    ctaHref: "/shop",
+    image: "/about/gold_necklace_showcase.png",
+    isCutout: false,
+  },
+];
 
 export default function Home() {
-  const { formatPrice } = useStore();
   const dispatch = useDispatch();
-  const { items } = useSelector((state) => state.landing);
   const { items: apiCategories } = useSelector((state) => state.categories);
+  const [heroIdx, setHeroIdx] = useState(0);
 
   const categoriesList = useMemo(
     () => (apiCategories && apiCategories.length > 0 ? apiCategories : []),
     [apiCategories],
   );
 
-  // Hero Slider State
-  const [currentSlide, setCurrentSlide] = useState(0);
-
   useEffect(() => {
     dispatch(fetchMainPage());
     dispatch(fetchCategories());
   }, [dispatch]);
 
-  // Autoplay Effect for Hero Carousel
   useEffect(() => {
-    if (!items || items.length === 0) return;
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % items.length);
-    }, 5500);
+      setHeroIdx((prev) => (prev + 1) % HERO_WORD_SLIDES.length);
+    }, 5200);
     return () => clearInterval(timer);
-  }, [items]);
+  }, []);
 
-  const handlePrevClick = () => {
-    if (!items || items.length === 0) return;
-    setCurrentSlide((prev) => (prev - 1 + items.length) % items.length);
-  };
-
-  const handleNextClick = () => {
-    if (!items || items.length === 0) return;
-    setCurrentSlide((prev) => (prev + 1) % items.length);
-  };
-
-  const handleProgressClick = (idx) => {
-    setCurrentSlide(idx);
-  };
-
-  const handleScrollToNextSection = () => {
-    const categoriesSection = document.querySelector("#section-categories");
-    if (categoriesSection) {
-      categoriesSection.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const currentHero = HERO_WORD_SLIDES[heroIdx];
 
   return (
     <Layout>
-      <div className="w-full flex flex-col overflow-x-hidden select-none bg-[#F5F5F5]">
+      <div className="w-full flex flex-col overflow-x-hidden select-none ">
         {/* ==================================================
-            SECTION 1: FULLSCREEN HERO CAROUSEL (100dvh)
+            TOP EDITORIAL SECTION: DIAMOND LEGACY
             ================================================== */}
-        <section className="relative h-[50dvh] sm:h-[60dvh] lg:h-[100dvh] w-full bg-[#0F0F0F] overflow-hidden select-none">
-          {/* Background Images & Content Layer */}
-          {items?.map((slide, idx) => {
-            const hasText = hasSlideText(slide);
-            const isActive = idx === currentSlide;
-
-            return (
-              <div
-                key={idx}
-                className={`absolute inset-0 w-full h-full flex items-center justify-start transition-all duration-1000 ease-in-out ${isActive
-                  ? "opacity-100 z-10 pointer-events-auto"
-                  : "opacity-0 z-0 pointer-events-none"
-                  }`}
-              >
-                {/* Background Photo with slow scale pan */}
-                <div className="absolute inset-0 overflow-hidden">
-                  <img
-                    src={slide?.image?.image}
-                    alt={slide?.title || "Dndiamonds Hero Image"}
-                    className={`w-full h-full object-cover select-none transition-transform duration-[5500ms] ease-out ${isActive ? "scale-100" : "scale-115"
-                      }`}
-                  />
-                  {hasText && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent z-10" />
-                  )}
-                </div>
-
-                {/* Slide Content Layer */}
-                {hasText && (
-                  <div className="relative z-20 w-full max-w-[1760px] mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 flex items-center h-full">
-                    <div className="max-w-xl md:max-w-2xl text-left space-y-6">
-                      {/* Category Label */}
-                      {slide.label && slide.label.trim() !== "" && (
-                        <span
-                          className={`inline-block text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase transition-all duration-700 delay-300 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-6 opacity-0"
-                            }`}
-                        >
-                          {slide.label}
-                        </span>
-                      )}
-
-                      {/* Headline */}
-                      {slide.title && slide.title.trim() !== "" && (
-                        <h1
-                          className={`text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-light text-white tracking-wide leading-[1.1] transition-all duration-1000 delay-500 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-8 opacity-0"
-                            }`}
-                        >
-                          {slide.title.split("\n").map((line, lidx) => (
-                            <span key={lidx} className="block">
-                              {line}
-                            </span>
-                          ))}
-                        </h1>
-                      )}
-
-                      {/* Description */}
-                      {slide.description && slide.description.trim() !== "" && (
-                        <div
-                          className={`mt-2 text-neutral-300 transition-all duration-1000 delay-700 ${isActive
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-8 opacity-0"
-                            }`}
-                        >
-                          {slide.description
-                            .split("\n\n")
-                            .map((para, pidx) => (
-                              <p
-                                key={pidx}
-                                className="font-light text-neutral-300 text-sm sm:text-base leading-relaxed max-w-xl"
-                              >
-                                {para}
-                              </p>
-                            ))}
-                        </div>
-                      )}
-
-                      {/* Call To Action Button */}
-                      <div
-                        className={`pt-4 transition-all duration-700 delay-[900ms] ${isActive
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-6 opacity-0"
-                          }`}
-                      >
-                        <Link
-                          href="/diamonds"
-                          className="inline-flex items-center text-[11px] font-bold uppercase tracking-[0.25em] text-white transition-colors duration-300 border-b border-white pb-1.5 hover:text-neutral-300 hover:border-white/60 group cursor-pointer"
-                        >
-                          <span>SHOP NOW</span>
-                          <span className="ml-1.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300 text-[10px]">
-                            ↗
-                          </span>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-
-          {/* Vertical Progress Indicators (Right Side) */}
-          <div className="absolute right-2 sm:right-12 top-1/2 -translate-y-1/2 z-40 flex flex-col space-y-2 sm:space-y-3">
-            {items?.map((item, idx) => {
-              const isActive = idx === currentSlide;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleProgressClick(idx)}
-                  className="group relative flex items-center justify-end py-2 px-3 sm:py-3 sm:px-6 focus:outline-none cursor-pointer"
-                  aria-label={`Go to slide ${idx + 1}`}
-                >
-                  <span className="text-[10px] font-sans font-medium tracking-[0.25em] text-white/60 group-hover:text-white transition-colors duration-300 mr-4 opacity-0 group-hover:opacity-100 uppercase hidden sm:inline-block">
-                    {item?.label}
-                  </span>
-
-                  <div className="relative h-8 sm:h-10 w-[2px] bg-white/20 transition-all duration-300 group-hover:bg-white/30">
-                    <div
-                      className="absolute top-0 left-0 w-full bg-white transition-all ease-linear"
-                      style={{
-                        height: isActive ? "100%" : "0%",
-                        transitionDuration: isActive ? "5500ms" : "0ms",
-                      }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mouse Floating Scroll Indicator (Bottom Center) */}
-          <div className="absolute bottom-6 sm:bottom-10 left-1/2 -translate-x-1/2 z-30 hidden sm:flex flex-col items-center">
-            <button
-              onClick={handleScrollToNextSection}
-              className="flex flex-col items-center group cursor-pointer focus:outline-none"
-              aria-label="Scroll down to category section"
-            >
-              <div className="relative w-[22px] h-[36px] border border-white/30 rounded-full flex justify-center p-1 group-hover:border-white transition-colors duration-500">
-                <div className="w-[2px] h-[7px] bg-white rounded-full animate-bounce mt-1 transition-colors duration-500" />
-              </div>
-              <span className="text-[9px] font-sans tracking-[0.3em] uppercase text-white/50 group-hover:text-white transition-colors duration-500 mt-2 block">
-                Scroll
-              </span>
-            </button>
-          </div>
-
-          {/* Navigation Arrows (Bottom Right) */}
-          <div className="absolute right-4 sm:right-12 bottom-6 sm:bottom-10 z-40 flex items-center space-x-2 sm:space-x-4">
-            <button
-              onClick={handlePrevClick}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:border-white hover:bg-white/10 transition-all duration-300 focus:outline-none cursor-pointer"
-              aria-label="Previous slide"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-            </button>
-            <button
-              onClick={handleNextClick}
-              className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white hover:border-white hover:bg-white/10 transition-all duration-300 focus:outline-none cursor-pointer"
-              aria-label="Next slide"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </button>
-          </div>
-        </section>
+        <DiamondLegacyHero />
 
         {/* ==================================================
-            SECTION 2: CATEGORY CAROUSEL (SIMPLE SWIPER)
+            SECTION 2: EXPLORE DIAMONDS (DIAMOND-FIRST SHOWCASE)
             ================================================== */}
-        {categoriesList && categoriesList.length > 0 && (
-          <section
-            id="section-categories"
-            className="py-10 sm:py-16 lg:py-20 bg-neutral-50/30 border-y border-neutral-100/60 overflow-hidden"
-          >
-            <CategoryCarousel categories={categoriesList} />
-          </section>
-        )}
-
-        {/* SECTION 3: BEST SELLERS */}
-        <section className="py-10 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-[1760px] px-4 sm:px-8 lg:px-12 xl:px-16">
+        <ExploreDiamonds />
+        {/* SECTION 3: DIAMOND STATEMENT */}
+        <DiamondStatement />
+        {/* SECTION 4: BEST SELLERS */}
+        <section className="py-10 sm:py-14 lg:py-16">
+          <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
             <BestSellersGrid />
           </div>
         </section>
-
-        {/* SECTION 4: MARQUEE STRIP */}
+        {/* SECTION 5: MARQUEE STRIP */}
         <MarqueeStrip />
-
-        {/* SECTION 4.5: GOLD SHOWCASE */}
+        {/* SECTION 6: GOLD SHOWCASE */}
         <GoldShowcaseSection />
-
-        {/* SECTION 6: EXPLORE DIAMONDS */}
-        <ExploreDiamonds />
-
         {/* SECTION 7: EDITORIAL CURATION BADGE */}
         <section className="relative w-full py-20 sm:py-24 lg:py-28 overflow-hidden bg-black text-center flex items-center justify-center">
           {/* Abstract Fluid Marble Background Image */}
@@ -566,17 +411,17 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/60" />
           </div>
 
-          <div className="relative z-10 mx-auto px-4 sm:px-8 lg:px-12 xl:px-16 max-w-4xl space-y-8 select-none text-white">
+          <div className="relative z-10 mx-4 sm:mx-8 px-6 sm:px-12 lg:px-16 py-10 sm:py-14 max-w-4xl space-y-8 select-none text-white bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.45)]">
             <AnimateOnScroll direction="up" delay={100}>
-              <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
+              <span className="block text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-300 uppercase">
                 ✦ Atelier Curation ✦
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light tracking-wide text-white uppercase leading-tight mt-2">
+              <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-light tracking-wide text-white uppercase leading-tight mt-2">
                 Timeless Elegance &amp; Most Loved
               </h2>
             </AnimateOnScroll>
             <AnimateOnScroll direction="up" delay={200}>
-              <p className="text-xs sm:text-sm md:text-base text-neutral-300 font-light leading-relaxed max-w-xl mx-auto tracking-wide">
+              <p className="text-xs sm:text-sm md:text-base text-neutral-200 font-light leading-relaxed max-w-xl mx-auto tracking-wide">
                 Designed to carry emotion, confidence, and individuality. Each
                 piece in our curation becomes a reflection of who you are—crafted
                 to feel personal, powerful, and enduring.
@@ -586,7 +431,7 @@ export default function Home() {
               <div className="pt-4">
                 <Link
                   href="/diamonds"
-                  className="inline-flex items-center px-8 py-3.5 border border-white rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-white transition-all duration-300 hover:bg-white hover:text-black group cursor-pointer shadow-xs"
+                  className="inline-flex items-center px-8 py-3.5 bg-white/10 backdrop-blur-md border border-white/40 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-white transition-all duration-300 hover:bg-white hover:text-black group cursor-pointer shadow-xs"
                 >
                   <span>Explore the collections</span>
                 </Link>
@@ -594,8 +439,11 @@ export default function Home() {
             </AnimateOnScroll>
           </div>
         </section>
-
-        {/* SECTION 8: FAQ */}
+        {/* SECTION 8: OUR STORY */}
+        <OurStorySection />
+        {/* SECTION 9: RECENT BLOG / JOURNAL */}
+        <RecentBlogSection />
+        {/* SECTION 9: FAQ */}
         <FAQSection />
       </div>
     </Layout>

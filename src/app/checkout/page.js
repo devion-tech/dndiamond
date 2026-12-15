@@ -308,17 +308,16 @@ export default function CheckoutPage() {
   };
 
   const inputClass = (fieldName) =>
-    `w-full bg-slate-50 border rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-1 transition-all text-slate-800 font-medium ${
-      fieldErrors[fieldName]
-        ? "border-red-500 focus:ring-red-500"
-        : "border-slate-200 focus:ring-neutral-900 focus:bg-white"
+    `w-full bg-slate-50 border rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-1 transition-all text-slate-800 font-medium ${fieldErrors[fieldName]
+      ? "border-red-500 focus:ring-red-500"
+      : "border-slate-200 focus:ring-neutral-900 focus:bg-white"
     }`;
 
   // If cart is empty
   if (cart?.items?.length === 0) {
     return (
       <Layout>
-        <div className="bg-slate-background min-h-screen py-24 px-4 flex flex-col justify-center items-center text-center font-sans">
+        <div className=" min-h-screen py-24 px-4 flex flex-col justify-center items-center text-center font-sans">
           <div className="bg-white border border-slate-100 shadow-xl rounded-3xl p-10 max-w-md w-full space-y-6 animate-fade-in">
             <div className="h-16 w-16 bg-slate-50 border border-slate-100 rounded-full flex items-center justify-center text-slate-400 mx-auto">
               <FaLock size={20} />
@@ -392,11 +391,10 @@ export default function CheckoutPage() {
                             {addresses.map((addr) => (
                               <label
                                 key={addr._id}
-                                className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${
-                                  selectedAddressId === addr._id
-                                    ? "border-neutral-900 bg-neutral-50"
-                                    : "border-slate-200 hover:border-slate-400 bg-white"
-                                }`}
+                                className={`flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-all ${selectedAddressId === addr._id
+                                  ? "border-neutral-900 bg-neutral-50"
+                                  : "border-slate-200 hover:border-slate-400 bg-white"
+                                  }`}
                               >
                                 <input
                                   type="radio"
@@ -429,11 +427,10 @@ export default function CheckoutPage() {
                                 </div>
                                 <div className="flex flex-col items-center gap-2 shrink-0">
                                   <FaMapMarkerAlt
-                                    className={`text-sm ${
-                                      selectedAddressId === addr._id
-                                        ? "text-neutral-900"
-                                        : "text-slate-300"
-                                    }`}
+                                    className={`text-sm ${selectedAddressId === addr._id
+                                      ? "text-neutral-900"
+                                      : "text-slate-300"
+                                      }`}
                                   />
                                   <div className="flex gap-1">
                                     <button
@@ -719,11 +716,10 @@ export default function CheckoutPage() {
                               type="button"
                               onClick={handleSaveAddress}
                               disabled={savingAddress}
-                              className={`w-full py-3.5 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all border-0 ${
-                                savingAddress
-                                  ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                                  : "bg-neutral-900 text-white hover:bg-neutral-800"
-                              }`}
+                              className={`w-full py-3.5 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer transition-all border-0 ${savingAddress
+                                ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                                : "bg-neutral-900 text-white hover:bg-neutral-800"
+                                }`}
                             >
                               {savingAddress ? (
                                 <>
@@ -754,11 +750,10 @@ export default function CheckoutPage() {
                       disabled={
                         addressesLoading || !selectedAddressId || placingOrder
                       }
-                      className={`w-full py-4.5 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all border-0 ${
-                        addressesLoading || !selectedAddressId || placingOrder
-                          ? "bg-slate-300 text-slate-500 cursor-not-allowed"
-                          : "bg-neutral-900 text-white hover:bg-neutral-800 hover:scale-[1.01]"
-                      }`}
+                      className={`w-full py-4.5 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all border-0 ${addressesLoading || !selectedAddressId || placingOrder
+                        ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                        : "bg-neutral-900 text-white hover:bg-neutral-800 hover:scale-[1.01]"
+                        }`}
                     >
                       {placingOrder ? (
                         <>
@@ -771,8 +766,8 @@ export default function CheckoutPage() {
                           {addressesLoading
                             ? "Loading..."
                             : `Confirm inquiry & place order • ${formatConvertedPrice(
-                                cart?.subtotal,
-                              )}`}
+                              cart?.subtotal,
+                            )}`}
                         </>
                       )}
                     </button>

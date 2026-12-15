@@ -284,7 +284,7 @@ function ShopContent() {
               ? `${selectedCategory} Collection`
               : "Fine Jewelry Shop"}
         </span>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-medium text-[#111111] tracking-tight">
+        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-medium text-[#111111] tracking-tight">
           {searchQueryParam
             ? `Results for "${searchQueryParam}"`
             : selectedCategory

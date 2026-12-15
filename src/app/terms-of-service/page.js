@@ -62,7 +62,7 @@ export default function TermsOfServicePage() {
               <span className="text-[10px] sm:text-[11px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
                 Legal &amp; Transparency
               </span>
-              <h1 className="text-4xl sm:text-5xl font-light tracking-wide text-neutral-950 mt-2">
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-light tracking-wide text-neutral-950 mt-2">
                 Terms of Service
               </h1>
               <p className="text-neutral-500 font-mono text-[9px] sm:text-[10px] tracking-widest mt-2 uppercase">

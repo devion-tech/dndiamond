@@ -126,7 +126,7 @@ export default function CertificationPage() {
                     Authenticity &amp; Provenance
                   </span>
                 </div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.12] mt-4">
+                <h1 className="text-2xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.12] mt-4">
                   Gemological Certification
                 </h1>
                 <div className="w-16 h-[1px] bg-neutral-900/15 my-6" />
@@ -168,7 +168,7 @@ export default function CertificationPage() {
                 <span className="text-[10px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase block">
                   Gemological Standard
                 </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide">
+                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide">
                   Understanding the 4Cs
                 </h2>
               </div>
@@ -197,7 +197,7 @@ export default function CertificationPage() {
                 <span className="text-[10px] font-bold tracking-[0.25em] text-neutral-400 uppercase block">
                   {activeFourC.subtitle}
                 </span>
-                <h3 className="text-3xl sm:text-4xl font-serif font-light text-neutral-950">
+                <h3 className="text-2xl sm:text-4xl font-serif font-light text-neutral-950">
                   {activeFourC.title}
                 </h3>
                 <p className="text-sm sm:text-base text-neutral-600 font-light leading-relaxed">
@@ -249,7 +249,7 @@ export default function CertificationPage() {
               <span className="text-[10px] font-sans font-bold tracking-[0.3em] text-neutral-400 uppercase">
                 Independent Verification
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide mt-3">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide mt-3">
                 Laboratory Authorities
               </h2>
               <div className="w-16 h-[1px] bg-neutral-900/15 my-6" />
@@ -363,7 +363,7 @@ export default function CertificationPage() {
               <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase block">
                 Hong Kong Showroom
               </span>
-              <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-neutral-950 leading-tight mt-3">
+              <h2 className="text-2xl sm:text-5xl font-serif font-light tracking-wide text-neutral-950 leading-tight mt-3">
                 Inspect Certificates in Person
               </h2>
               <div className="w-16 h-[1px] bg-neutral-900/15 mx-auto my-6" />

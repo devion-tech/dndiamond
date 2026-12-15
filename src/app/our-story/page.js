@@ -26,9 +26,9 @@ export default function OurStoryPage() {
                     Our Heritage &amp; Ethos
                   </span>
                 </div>
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.15] mt-4">
+                <h1 className="text-2xl sm:text-5xl lg:text-6xl font-serif font-light text-[#121212] tracking-wide leading-[1.15] mt-4">
                   A Quest for <br />
-                  <span className="italic font-normal">the Perfect Fire</span>
+                  <span className="font-normal">the Perfect Fire</span>
                 </h1>
                 <div className="w-16 h-[1px] bg-neutral-900/10 my-6 sm:my-8" />
                 <p className="text-neutral-600 font-secondary font-light text-sm sm:text-base leading-relaxed max-w-xl">
@@ -45,7 +45,7 @@ export default function OurStoryPage() {
               <AnimateOnScroll direction="up" delay={200}>
                 <div className="relative aspect-[16/10] sm:aspect-[16/11] rounded-sm overflow-hidden bg-neutral-100 shadow-sm border border-neutral-200/50 group">
                   <img
-                    src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1200"
+                    src="/diamonds/21_Ethical_lab_grown_diamonds.avif"
                     alt="Luxury Diamond Facet Detail"
                     className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-102"
                   />
@@ -59,13 +59,13 @@ export default function OurStoryPage() {
         {/* ==================================================
             SECTION 2: CORE VALUES (Asymmetrical Grid)
             ================================================== */}
-        <section className="py-10 sm:py-16 lg:py-24 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
+        <section className="py-10 px-4 sm:px-8 lg:px-16 max-w-[1600px] mx-auto border-b border-neutral-100">
           <div className="text-center max-w-3xl mx-auto space-y-4 mb-16 sm:mb-24">
             <AnimateOnScroll direction="up" delay={100}>
               <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase block">
                 The Pillars of Artistry
               </span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide mt-3">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-light text-[#121212] tracking-wide mt-3">
                 Our Uncompromising Standards
               </h2>
               <div className="w-16 h-[1px] bg-neutral-900/10 mx-auto my-6" />
@@ -126,7 +126,7 @@ export default function OurStoryPage() {
                 <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase block">
                   Chronicles of dn Diamonds
                 </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-light text-neutral-950 tracking-wide mt-3">
+                <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-light text-neutral-950 tracking-wide mt-3">
                   Our Journey
                 </h2>
                 <div className="w-16 h-[1px] bg-neutral-900/10 mx-auto my-6" />
@@ -143,7 +143,7 @@ export default function OurStoryPage() {
                 </div>
                 {/* Bullet */}
                 <div className="absolute -left-[5px] top-3.5 w-2 h-2 rounded-full bg-neutral-300 group-hover:bg-[#121212] transition-colors duration-300 ring-4 ring-[#F8F9FA]" />
-                
+
                 <AnimateOnScroll direction="up" delay={100} className="space-y-2 text-left">
                   <h3 className="text-xl font-serif font-light text-neutral-900">
                     Antwerp Roots
@@ -200,7 +200,7 @@ export default function OurStoryPage() {
               <span className="text-[10px] font-sans font-bold tracking-[0.35em] text-neutral-400 uppercase block">
                 The Next Chapter
               </span>
-              <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-neutral-950 leading-tight mt-3">
+              <h2 className="text-2xl sm:text-5xl font-serif font-light tracking-wide text-neutral-950 leading-tight mt-3">
                 Design Your Own Legacy
               </h2>
               <div className="w-16 h-[1px] bg-neutral-900/10 mx-auto my-6" />

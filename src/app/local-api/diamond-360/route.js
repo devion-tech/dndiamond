@@ -55,18 +55,40 @@ async function resolveVision360Target(rawUrl) {
 
   const html = await res.text();
 
-  // Match embedded Vision360.html?d=0001183977...
+  // Match embedded <iframe src="...Vision360.html?d=..."> directly
+  const exactIframeMatch = html.match(
+    /<iframe[^>]+src=['"]([^'"]*Vision360\.html[^'"]*)['"]/i
+  );
+
+  if (exactIframeMatch) {
+    const resolvedIframeUrl = new URL(exactIframeMatch[1], rawUrl);
+    const stoneId = resolvedIframeUrl.searchParams.get("d");
+    if (stoneId) {
+      const formsBase = `${resolvedIframeUrl.origin}${resolvedIframeUrl.pathname.replace(/\/Vision360\.html.*$/i, "")}`;
+      const target = {
+        formsBase,
+        stoneId,
+        visionUrl: resolvedIframeUrl.toString(),
+      };
+      setCache(rawUrl, target);
+      return target;
+    }
+  }
+
+  // Fallback: match Vision360.html?d=0001183977 anywhere in HTML
   const iframeMatch = html.match(
-    /(https?:\/\/[^'"\s]+)?(\/Forms)?\/Vision360\.html\?[^'"\s]*\bd=([^&'"\s]+)/i
+    /(https?:\/\/[^/'"\s]+)?(\/[^'"\s]*?)?\/Vision360\.html\?[^'"\s]*\bd=([^&'"\s]+)/i
   );
 
   if (iframeMatch) {
-    const fullPrefix = iframeMatch[1] || parsed.origin;
-    const formsPath = iframeMatch[2] || "/Forms";
+    const originPart = iframeMatch[1] || parsed.origin;
+    const pathPart = iframeMatch[2] || "/Forms";
     const stoneId = iframeMatch[3];
+    const formsBase = `${originPart}${pathPart}`;
     const target = {
-      formsBase: `${fullPrefix}${formsPath}`,
+      formsBase,
       stoneId,
+      visionUrl: `${formsBase}/Vision360.html?d=${encodeURIComponent(stoneId)}&v=4&s=10`,
     };
     setCache(rawUrl, target);
     return target;
@@ -91,6 +113,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const rawUrl = searchParams.get("url");
     const chunkParam = searchParams.get("chunk") ?? "0";
+    const format = searchParams.get("format") ?? "json";
 
     if (!rawUrl) {
       return NextResponse.json(
@@ -107,7 +130,42 @@ export async function GET(request) {
       );
     }
 
-    const { formsBase, stoneId } = await resolveVision360Target(rawUrl);
+    const { formsBase, stoneId, visionUrl } = await resolveVision360Target(rawUrl);
+
+    if (format === "resolve") {
+      const candidateUrl =
+        visionUrl ||
+        `${formsBase}/Vision360.html?d=${encodeURIComponent(stoneId)}&v=4&s=10`;
+
+      try {
+        const check = await fetch(candidateUrl, {
+          method: "HEAD",
+          headers: { "User-Agent": "Mozilla/5.0" },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (check.status === 404) {
+          return NextResponse.json(
+            { stoneId, visionUrl: rawUrl, fallback: true },
+            { headers: { "Cache-Control": "public, max-age=300" } }
+          );
+        }
+      } catch {
+        // Ignore HEAD check errors and return candidateUrl
+      }
+
+      return NextResponse.json(
+        {
+          stoneId,
+          visionUrl: candidateUrl,
+        },
+        {
+          headers: {
+            "Cache-Control": "public, max-age=300",
+          },
+        }
+      );
+    }
+
     const jsonUrl = `${formsBase}/imaged/${encodeURIComponent(stoneId)}/${chunkNum}.json`;
 
     const res = await fetch(jsonUrl, {
@@ -129,6 +187,24 @@ export async function GET(request) {
     const data = await res.json();
 
     if (chunkNum === 0) {
+      if (format === "image") {
+        if (!data?.image) {
+          return NextResponse.json(
+            { error: "Preview image unavailable" },
+            { status: 404 }
+          );
+        }
+        const rawBase64 = String(data.image).replace(/^data:image\/\w+;base64,/, "");
+        const buffer = Buffer.from(rawBase64, "base64");
+        return new NextResponse(buffer, {
+          status: 200,
+          headers: {
+            "Content-Type": "image/jpeg",
+            "Cache-Control": "public, max-age=86400",
+          },
+        });
+      }
+
       const profile = data?.visionProfile?.currentProfile;
       const r = Number(profile?.R);
       const g = Number(profile?.G);

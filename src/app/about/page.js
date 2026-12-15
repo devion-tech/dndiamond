@@ -358,7 +358,7 @@ export default function AboutPage() {
 
                         {/* Title Header with inline oval image */}
                         <div className="w-full text-center space-y-4 js-about-hero-content">
-                            <h1 className="text-3xl sm:text-6xl lg:text-[80px]  font-light text-neutral-900 tracking-[0.05em] leading-none uppercase flex flex-wrap justify-center items-center">
+                            <h1 className="text-2xl sm:text-6xl lg:text-[80px]  font-light text-neutral-900 tracking-[0.05em] leading-none uppercase flex flex-wrap justify-center items-center">
                                 <span>DISC</span>
                                 <span className="inline-flex w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden align-middle border border-neutral-300 mx-2  transform translate-y-[-2px] sm:translate-y-[2px]">
                                     <img
@@ -369,10 +369,10 @@ export default function AboutPage() {
                                 </span>
                                 <span>VER</span>
                             </h1>
-                            <h1 className="text-4xl sm:text-7xl lg:text-[90px] font-light text-neutral-900 tracking-[0.05em] leading-none uppercase">
+                            <h1 className="text-2xl sm:text-7xl lg:text-[90px] font-light text-neutral-900 tracking-[0.05em] leading-none uppercase">
                                 WORLD&apos;S BEST
                             </h1>
-                            <h1 className="text-4xl sm:text-7xl lg:text-[90px] font-light text-neutral-900 tracking-[0.05em] leading-none uppercase">
+                            <h1 className="text-2xl sm:text-7xl lg:text-[90px] font-light text-neutral-900 tracking-[0.05em] leading-none uppercase">
                                 JEWELRY*
                             </h1>
                         </div>
@@ -545,7 +545,7 @@ export default function AboutPage() {
 
                             <div className="js-shape-details space-y-6">
                                 <div className="space-y-4">
-                                    <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight">
+                                    <h2 className="text-2xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight">
                                         {DIAMOND_SHAPES[activeShapeIdx].name}
                                     </h2>
                                     <div className="w-16 h-[1px] bg-neutral-800" />
@@ -601,7 +601,7 @@ export default function AboutPage() {
                                 <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase block">
                                     Natural Treasures
                                 </span>
-                                <h2 className="text-3xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight mt-2">
+                                <h2 className="text-2xl sm:text-5xl font-serif font-light tracking-wide text-[#111111] leading-tight mt-2">
                                     Loose Stones
                                 </h2>
                                 <p className="text-sm sm:text-base font-serif italic text-neutral-500 mt-2">
@@ -714,7 +714,7 @@ export default function AboutPage() {
                     <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-16 space-y-8">
                         <div className="max-w-2xl mx-auto space-y-4">
                             <AnimateOnScroll direction="up" delay={100}>
-                                <h2 className="font-serif text-3xl sm:text-4xl font-light tracking-wide text-neutral-900">
+                                <h2 className="font-serif text-2xl sm:text-4xl font-light tracking-wide text-neutral-900">
                                     Our Promise
                                 </h2>
                                 <p className="text-neutral-500 font-sans font-light text-xs sm:text-sm leading-relaxed mt-4">
@@ -787,7 +787,7 @@ export default function AboutPage() {
                         <span className="text-[11px] font-bold tracking-[0.3em] text-neutral-400 uppercase block">
                             THE NEXT CHAPTER
                         </span>
-                        <h2 className="text-4xl sm:text-6xl font-serif font-light tracking-wide text-white leading-tight">
+                        <h2 className="text-2xl sm:text-6xl font-serif font-light tracking-wide text-white leading-tight">
                             Crafting Tomorrow&apos;s Heirlooms.
                         </h2>
                         <p className="text-neutral-400 font-sans font-light text-sm sm:text-base leading-relaxed max-w-xl mx-auto">

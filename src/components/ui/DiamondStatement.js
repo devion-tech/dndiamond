@@ -6,16 +6,16 @@ import AnimateOnScroll from "@/components/ui/AnimateOnScroll";
 
 export default function DiamondStatement() {
   return (
-    <section className="relative w-full bg-[#080808] text-white py-20 sm:py-28 lg:py-36 px-4 sm:px-8 lg:px-16 overflow-hidden border-y border-white/10">
+    <section className="relative w-full bg-[#080808] text-white py-16 sm:py-24 lg:py-32 overflow-hidden border-y border-white/10">
       {/* Subtle ambient glow for glass depth */}
       <div className="pointer-events-none absolute top-1/4 left-1/3 h-80 w-80 rounded-full bg-white/[0.04] blur-3xl" />
       <div className="pointer-events-none absolute bottom-10 right-1/4 h-72 w-72 rounded-full bg-neutral-400/[0.05] blur-3xl" />
 
-      <div className="relative z-10 mx-auto max-w-[1200px]">
+      <div className="relative z-10 mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
         {/* Staggered Two-Line Statement Headline */}
         <AnimateOnScroll direction="up" delay={80}>
           <div className="max-w-4xl mx-auto mb-10 sm:mb-16">
-            <h2 className="font-sans text-3xl min-[380px]:text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.08] text-left">
+            <h2 className="font-sans text-2xl sm:text-6xl lg:text-7xl font-medium tracking-tight leading-[1.08] text-left">
               <span className="block">
                 <span className="text-white">Diamond-</span>
                 <span className="text-neutral-500">first.</span>

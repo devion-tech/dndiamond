@@ -125,11 +125,11 @@ export default function CategoryCarousel({ categories: customCategories }) {
                 href={`/category/${cat.slug}`}
                 className="group block relative overflow-hidden rounded-[20px] bg-neutral-100 aspect-[4/3] shadow-xs border border-neutral-100/50"
               >
-                <img
+                {/* <img
                   src={cat.image}
                   alt={cat.name}
                   className="w-full h-full object-cover select-none pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+                /> */}
 
                 {/* Vignette bottom-heavy gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity duration-300" />

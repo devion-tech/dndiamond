@@ -3,9 +3,13 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
 export const fetchCategories = createAsyncThunk(
     "categories/fetchCategories",
-    async () => {
-        const data = await apiRequest("/api/category/");
-        return data.data;
+    async (_, { rejectWithValue }) => {
+        try {
+            const data = await apiRequest("/api/category/");
+            return data.data;
+        } catch (err) {
+            return rejectWithValue(err?.message || "Failed to load categories");
+        }
     }
 );
 

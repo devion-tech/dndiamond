@@ -211,11 +211,8 @@ function CatalogContent() {
   return (
     <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-12 relative">
       {/* Page Header */}
-      <div className="text-center space-y-2 mb-12">
-        <span className="text-[9px] text-neutral-400 font-extrabold tracking-[0.3em] uppercase">
-          High Jewelry Atelier
-        </span>
-        <h1 className="text-3xl lg:text-4xl font-serif font-light text-neutral-900 uppercase tracking-widest">
+      <div className="text-center space-y-2 ">
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-light text-neutral-900 uppercase tracking-widest">
           The Jewelry{" "}
           <span className="font-serif italic font-light lowercase">
             Collection

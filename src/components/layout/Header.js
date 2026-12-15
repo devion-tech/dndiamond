@@ -81,8 +81,10 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileJewelryOpen, setMobileJewelryOpen] = useState(false);
+  const [mobileDiamondOpen, setMobileDiamondOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [isJewelryHovered, setIsJewelryHovered] = useState(false);
+  const [isDiamondHovered, setIsDiamondHovered] = useState(false);
   const [isAboutHovered, setIsAboutHovered] = useState(false);
   const [jewelryTab, setJewelryTab] = useState("natural");
   const [promoVisible, setPromoVisible] = useState(true);
@@ -124,6 +126,17 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
   const handleMouseLeave = () => {
     timeoutRef.current = setTimeout(() => {
       setIsJewelryHovered(false);
+    }, 150);
+  };
+
+  const diamondTimeoutRef = useRef(null);
+  const handleDiamondMouseEnter = () => {
+    if (diamondTimeoutRef.current) clearTimeout(diamondTimeoutRef.current);
+    setIsDiamondHovered(true);
+  };
+  const handleDiamondMouseLeave = () => {
+    diamondTimeoutRef.current = setTimeout(() => {
+      setIsDiamondHovered(false);
     }, 150);
   };
 
@@ -233,16 +246,11 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
     }
   };
 
-  const isTransparentHero =
-    isHome && !scrolled && !isJewelryHovered && !isAboutHovered && !mobileMenuOpen;
+  const isTransparentHero = false;
 
   return (
     <header
-      className={`${isHome ? "fixed top-0 left-0 right-0" : "sticky top-0"
-        } z-50 w-full font-sans transition-all duration-300 ${isTransparentHero
-          ? "bg-black/25 backdrop-blur-xl border-b border-white/15 text-white"
-          : "bg-white/80 backdrop-blur-xl border-b border-neutral-200/60 text-neutral-900 shadow-2xs"
-        }`}
+      className="sticky top-0 z-50 w-full font-sans transition-all duration-300 bg-white/95 backdrop-blur-xl border-b border-neutral-200/70 text-neutral-900 shadow-2xs"
     >
       {promoVisible && (
         <div
@@ -264,7 +272,7 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           </button>
         </div>
       )}
-      <div className="mx-auto w-full max-w-[1760px] flex h-14 items-center justify-between px-4 sm:px-8 lg:px-12 xl:px-16 relative">
+      <div className="mx-auto w-full max-w-[1760px] flex h-14 items-center justify-between px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12 relative">
         {/* Left Side: Mobile Toggle & Desktop Nav */}
         <div className="flex items-center gap-2 min-[375px]:gap-4 md:gap-6 static h-full">
           {/* Mobile Menu Toggle */}
@@ -356,16 +364,53 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                 </div>
               </div>
             </div>
-            {/* Diamond */}
-            <Link
-              href="/diamonds"
-              className={`text-[11px] sm:text-xs xl:text-xs font-medium tracking-widest uppercase transition-colors ${isTransparentHero
-                ? "text-white/90 hover:text-white"
-                : "text-neutral-800 hover:text-neutral-950"
-                }`}
+            {/* Diamond Submenu Dropdown */}
+            <div
+              className="relative h-full flex items-center"
+              onMouseEnter={handleDiamondMouseEnter}
+              onMouseLeave={handleDiamondMouseLeave}
             >
-              Diamond
-            </Link>
+              <Link
+                href="/diamonds"
+                className={`flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest uppercase transition-all duration-300 ${isTransparentHero
+                  ? "text-white/90 hover:text-white"
+                  : "text-neutral-800 hover:text-neutral-950"
+                  }`}
+              >
+                <span>Diamond</span>
+                <FaChevronDown
+                  size={7}
+                  className={`transition-transform duration-300 ${isTransparentHero ? "text-white/70" : "text-neutral-400"
+                    } ${isDiamondHovered ? "rotate-180" : ""}`}
+                />
+              </Link>
+
+              <div
+                className={`absolute left-1/2 -translate-x-1/2 top-full w-48 bg-white/95 backdrop-blur-xl border border-neutral-100 p-3.5 shadow-lg animate-fade-in z-50 text-left rounded-sm text-neutral-900 ${isDiamondHovered ? "block" : "hidden"
+                  }`}
+              >
+                <ul className="space-y-2.5 text-[10px] sm:text-[11px] font-medium tracking-wider text-neutral-700 uppercase">
+                  <li>
+                    <Link
+                      href="/diamonds?origin=natural"
+                      onClick={() => setIsDiamondHovered(false)}
+                      className="hover:text-neutral-950 transition-colors block py-1 border-b border-transparent hover:border-neutral-200"
+                    >
+                      Natural Diamond
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/diamonds?origin=labgrown"
+                      onClick={() => setIsDiamondHovered(false)}
+                      className="hover:text-neutral-950 transition-colors block py-1 border-b border-transparent hover:border-neutral-200"
+                    >
+                      Lab Grown Diamond
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            </div>
 
             {/* About Submenu Dropdown */}
             <div
@@ -426,19 +471,16 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
           </nav >
         </div >
 
-        {/* Center: Brand Logo Text */}
-        < div className="absolute left-1/2 -translate-x-1/2 flex items-center" >
-          <Link href="/">
-            <span
-              className={`text-[10px] min-[375px]:text-xs sm:text-lg md:text-2xl font-light tracking-[0.1em] sm:tracking-[0.3em] pl-[0.1em] sm:pl-[0.3em] transition-colors uppercase block select-none ${isTransparentHero
-                ? "text-white hover:text-white/80"
-                : "text-neutral-900 hover:text-neutral-700"
-                }`}
-            >
-              DNDIAMONDS
-            </span>
+        {/* Center: Brand Logo */}
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center">
+          <Link href="/" className="flex items-center">
+            <img
+              src="/dndiamonds-logo.png"
+              alt="DNDIAMONDS"
+              className="h-3.5 min-[375px]:h-4 sm:h-5 md:h-[22px] w-auto object-contain select-none"
+            />
           </Link>
-        </div >
+        </div>
 
         <div className="flex items-center gap-1 sm:gap-2.5 md:gap-3">
           {/* Search Bar */}
@@ -772,13 +814,44 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               )}
             </div>
             <div className="border-t border-neutral-100 pt-3 flex flex-col gap-3">
-              <Link
-                onClick={() => setMobileMenuOpen(false)}
-                href="/diamonds"
-                className="text-[11px] font-medium text-neutral-800 uppercase tracking-widest"
-              >
-                Diamond
-              </Link>
+              {/* Mobile Diamond Accordion */}
+              <div>
+                <button
+                  onClick={() => setMobileDiamondOpen(!mobileDiamondOpen)}
+                  className="w-full flex items-center justify-between text-[11px] font-medium text-neutral-800 uppercase tracking-widest py-1 cursor-pointer focus:outline-none"
+                >
+                  <span>Diamond</span>
+                  <FaChevronDown
+                    size={8}
+                    className={`text-neutral-400 transition-transform duration-300 ${mobileDiamondOpen ? "rotate-180" : ""
+                      }`}
+                  />
+                </button>
+                {mobileDiamondOpen && (
+                  <div className="pl-3 mt-2 space-y-2.5 border-l border-neutral-100 animate-fade-in flex flex-col">
+                    <Link
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMobileDiamondOpen(false);
+                      }}
+                      href="/diamonds?origin=natural"
+                      className="text-[10px] font-medium text-neutral-600 hover:text-neutral-900 uppercase tracking-widest py-0.5"
+                    >
+                      Natural Diamond
+                    </Link>
+                    <Link
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMobileDiamondOpen(false);
+                      }}
+                      href="/diamonds?origin=labgrown"
+                      className="text-[10px] font-medium text-neutral-600 hover:text-neutral-900 uppercase tracking-widest py-0.5"
+                    >
+                      Lab Grown Diamond
+                    </Link>
+                  </div>
+                )}
+              </div>
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);

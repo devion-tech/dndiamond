@@ -27,7 +27,15 @@ export default function DottedWordmark({ text = "DNDIAMONDS" }) {
     const buildDots = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = container.clientWidth;
+      if (!width || width <= 0) {
+        dots = [];
+        return;
+      }
       height = Math.max(120, Math.min(260, Math.round(width * 0.17)));
+      if (!height || height <= 0) {
+        dots = [];
+        return;
+      }
 
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -92,7 +100,9 @@ export default function DottedWordmark({ text = "DNDIAMONDS" }) {
     };
 
     const draw = (time) => {
-      ctx.clearRect(0, 0, width, height);
+      if (width > 0 && height > 0) {
+        ctx.clearRect(0, 0, width, height);
+      }
       const t = time * 0.0015;
 
       for (let i = 0; i < dots.length; i++) {
@@ -124,6 +134,11 @@ export default function DottedWordmark({ text = "DNDIAMONDS" }) {
     animationId = requestAnimationFrame(draw);
 
     const onResize = () => buildDots();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(onResize)
+        : null;
+    ro?.observe(container);
     const onMouseMove = (e) => {
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
@@ -140,6 +155,7 @@ export default function DottedWordmark({ text = "DNDIAMONDS" }) {
 
     return () => {
       if (animationId !== null) cancelAnimationFrame(animationId);
+      ro?.disconnect();
       window.removeEventListener("resize", onResize);
       canvas.removeEventListener("mousemove", onMouseMove);
       canvas.removeEventListener("mouseleave", onMouseLeave);

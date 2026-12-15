@@ -97,7 +97,7 @@ export default function ProfilePage() {
             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-[0.3em] block">
               Atelier Member Portal
             </span>
-            <h1 className="text-3xl font-medium text-neutral-900 uppercase tracking-widest text-left">
+            <h1 className="text-2xl sm:text-3xl font-medium text-neutral-900 uppercase tracking-widest text-left">
               My Profile
             </h1>
           </div>

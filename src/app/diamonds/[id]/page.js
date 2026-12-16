@@ -31,7 +31,7 @@ const WHATSAPP_NUMBER = "9737939242"; // +852 3693 4141
 function buildWhatsAppUrl(diamond) {
   const message = [
     `Hello DN Diamonds, I would like to enquire about this diamond:`,
-    `• Stock ID: ${diamond.id}`,
+    `• Stock ID: ${diamond.sku}`,
     `• Shape & Carat: ${diamond.carat.toFixed(2)} ct ${diamond.shape}`,
     `• Color / Clarity: ${diamond.color} / ${diamond.clarity}`,
     `• Cut / Polish / Sym: ${diamond.cut} / ${diamond.polish} / ${diamond.symmetry}`,

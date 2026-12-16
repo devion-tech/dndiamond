@@ -29,9 +29,11 @@ import {
 const WHATSAPP_NUMBER = "9737939242"; // +852 3693 4141
 
 function buildWhatsAppUrl(diamond) {
+
+  console.log('diamond :>> ', diamond);
   const message = [
     `Hello DN Diamonds, I would like to enquire about this diamond:`,
-    `• Stock ID: ${diamond.sku}`,
+    `• Stock ID: ${diamond.stockId}`,
     `• Shape & Carat: ${diamond.carat.toFixed(2)} ct ${diamond.shape}`,
     `• Color / Clarity: ${diamond.color} / ${diamond.clarity}`,
     `• Cut / Polish / Sym: ${diamond.cut} / ${diamond.polish} / ${diamond.symmetry}`,
@@ -102,7 +104,7 @@ export default function DiamondDetailPage() {
   if (loading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-[#FAF9F7] pt-24 pb-20">
+        <div className="min-h-screen bg-[#FAF9F7] py-3 md:pt-24 md:pb-20">
           <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 animate-pulse">
               <div className="lg:col-span-5 bg-white border border-neutral-200/80 rounded-[8px] aspect-square" />
@@ -121,7 +123,7 @@ export default function DiamondDetailPage() {
   if (!diamond) {
     return (
       <Layout>
-        <div className="min-h-screen bg-[#FAF9F7] pt-28 pb-20 px-4">
+        <div className="min-h-screen bg-[#FAF9F7] py-3 md:pt-24 md:pb-20">
           <div className="max-w-xl mx-auto bg-white border border-neutral-200/80 rounded-[8px] p-8 text-center space-y-4">
             <h1 className="text-2xl font-serif text-black">
               Diamond Not Found
@@ -154,8 +156,8 @@ export default function DiamondDetailPage() {
     const headers = getAuthHeaders();
     return Boolean(
       token &&
-        headers["Authorization"] &&
-        headers["Authorization"].split(" ")[1] !== "null",
+      headers["Authorization"] &&
+      headers["Authorization"].split(" ")[1] !== "null",
     );
   };
 
@@ -216,7 +218,7 @@ export default function DiamondDetailPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-[#FAF9F7] pt-24 pb-20">
+      <div className="min-h-screen bg-[#FAF9F7] py-3 md:pt-24 md:pb-20">
         <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
           {/* Breadcrumb & Back */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-neutral-200/70">
@@ -232,7 +234,7 @@ export default function DiamondDetailPage() {
                 Loose Diamonds
               </Link>
               <span>/</span>
-              <span className="font-semibold text-black">{diamond.id}</span>
+              <span className="font-semibold text-black">{diamond.stockId}</span>
             </nav>
 
             <Link
@@ -419,11 +421,10 @@ export default function DiamondDetailPage() {
                   type="button"
                   disabled={isTogglingWishlist}
                   onClick={handleToggleWishlist}
-                  className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] border text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${
-                    wishlisted
-                      ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
-                      : "border-neutral-900 bg-white text-neutral-900 hover:bg-neutral-900 hover:text-white"
-                  }`}
+                  className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] border text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${wishlisted
+                    ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
+                    : "border-neutral-900 bg-white text-neutral-900 hover:bg-neutral-900 hover:text-white"
+                    }`}
                 >
                   <FiHeart
                     className={`w-4 h-4 shrink-0 ${wishlisted ? "fill-current" : ""}`}

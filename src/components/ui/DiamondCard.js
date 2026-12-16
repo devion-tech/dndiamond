@@ -122,7 +122,7 @@ export default function DiamondCard({
       </div>
 
       {/* Structured 4Cs + Finish Spec Grid */}
-      <div className="px-3.5 pb-3 space-y-1.5 font-sans">
+      <div className="px-1 md:px-3.5 pb-3 space-y-1.5 font-sans">
         <div className="grid grid-cols-4 items-center text-center gap-1 py-1.5 px-1 rounded-[6px] bg-[#FAF9F7] border border-neutral-100">
           <div>
             <span className="block text-[8.5px] uppercase tracking-wider text-neutral-400">

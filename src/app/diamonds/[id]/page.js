@@ -26,7 +26,7 @@ import {
   FiShield,
 } from "react-icons/fi";
 
-const WHATSAPP_NUMBER = "85236934141"; // +852 3693 4141
+const WHATSAPP_NUMBER = "9737939242"; // +852 3693 4141
 
 function buildWhatsAppUrl(diamond) {
   const message = [

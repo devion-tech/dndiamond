@@ -750,7 +750,7 @@ function DiamondsCatalogContent() {
             <p className="text-[10px] font-sans uppercase tracking-[0.28em] text-[#9E6E58] font-semibold">
               Hong Kong Atelier • GIA &amp; IGI Certified
             </p>
-            <h1 className="text-2xl sm:text-4xl font-serif font-light text-neutral-900 tracking-wide">
+            <h1 className="text-2xl sm:text-3xl font-serif font-light text-neutral-900 tracking-wide">
               The Diamond Collection
             </h1>
           </div>
@@ -800,7 +800,7 @@ function DiamondsCatalogContent() {
                       <FiSearch className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        value={searchQuery}
+                        value={searchQuery}  
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search certificate ID, shape, color, lab..."
                         className="w-full pl-8 pr-8 py-1.5 border border-neutral-200 rounded-[5px] text-xs font-sans text-black placeholder:text-neutral-500 focus:outline-none focus:border-neutral-900"

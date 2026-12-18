@@ -356,10 +356,17 @@ export default function DiamondDetailPage() {
                       {diamond.lab} Report #{diamond.certificate}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-100 text-[10px] font-sans font-semibold text-black">
-                    <FiFileText className="w-3 h-3" />
-                    Stock {diamond.stockId || diamond.id}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {diamond.inStock === false && (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-sans font-bold uppercase tracking-[0.16em]">
+                        Stock Out
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-neutral-100 text-[10px] font-sans font-semibold text-black">
+                      <FiFileText className="w-3 h-3" />
+                      Stock {diamond.stockId || diamond.id}
+                    </span>
+                  </div>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl font-serif font-light text-black tracking-tight">
@@ -410,18 +417,21 @@ export default function DiamondDetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={handleWhatsAppEnquiry}
-                  className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors shadow-xs cursor-pointer"
+                  disabled={diamond.inStock === false}
+                  onClick={() => diamond.inStock !== false && handleWhatsAppEnquiry()}
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors shadow-xs cursor-pointer disabled:bg-neutral-300 disabled:text-neutral-500 disabled:cursor-not-allowed"
                 >
                   <FaWhatsapp className="w-4 h-4 shrink-0" />
-                  <span>Enquiry on WhatsApp</span>
+                  <span>
+                    {diamond.inStock === false ? "Stock Out" : "Enquiry on WhatsApp"}
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  disabled={isTogglingWishlist}
-                  onClick={handleToggleWishlist}
-                  className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] border text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 ${wishlisted
+                  disabled={isTogglingWishlist || diamond.inStock === false}
+                  onClick={() => diamond.inStock !== false && handleToggleWishlist()}
+                  className={`w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-[6px] border text-xs font-sans font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${wishlisted
                     ? "border-rose-300 bg-rose-50 text-rose-600 hover:bg-rose-100"
                     : "border-neutral-900 bg-white text-neutral-900 hover:bg-neutral-900 hover:text-white"
                     }`}

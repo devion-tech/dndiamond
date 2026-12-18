@@ -71,10 +71,20 @@ export function mapApiProductToDiamond(item) {
   const caratNum = Number(item?.weight ?? da.carat ?? 0);
   const priceNum = Number(item?.display_price ?? item?.price ?? 0);
 
+  const rawStock = item?.in_stock ?? item?.inStock ?? da?.in_stock ?? 1;
+  const inStock = !(
+    rawStock === false ||
+    rawStock === 0 ||
+    String(rawStock).toLowerCase() === "false" ||
+    String(rawStock) === "0" ||
+    String(item?.status || "").toLowerCase() === "out_of_stock"
+  );
+
   return {
     id: String(item?._id || item?.id || item?.sku || ""),
     stockId: String(item?.sku || item?._id || ""),
     name: item?.name || "",
+    inStock,
     origin,
     shape: shapeLabel,
     carat: Number.isFinite(caratNum) ? caratNum : 0,

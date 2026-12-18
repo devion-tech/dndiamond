@@ -78,10 +78,12 @@ function BestSellersGrid() {
   const prevRef = useRef(null);
   const nextRef = useRef(null);
 
-  if (!bestProducts || bestProducts.length === 0) return null;
+  if (!Array.isArray(bestProducts) || bestProducts.length === 0) return null;
 
   return (
-    <div className="space-y-10">
+    <section className="py-10 sm:py-14 lg:py-16">
+      <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
+        <div className="space-y-10">
       {/* Category-style Section Header with Navigation Arrows on the right */}
       <div className="flex items-end justify-between gap-4 border-b border-neutral-100 pb-6">
         <div className="text-left space-y-2 min-w-0">
@@ -147,7 +149,9 @@ function BestSellersGrid() {
           </Swiper>
         </div>
       </AnimateOnScroll>
-    </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -389,11 +393,7 @@ export default function Home() {
         {/* SECTION 3: DIAMOND STATEMENT */}
         <DiamondStatement />
         {/* SECTION 4: BEST SELLERS */}
-        <section className="py-10 sm:py-14 lg:py-16">
-          <div className="mx-auto w-full max-w-[1760px] px-4 sm:px-6 md:px-8 lg:px-10 xl:px-12">
-            <BestSellersGrid />
-          </div>
-        </section>
+        <BestSellersGrid />
         {/* SECTION 5: MARQUEE STRIP */}
         <MarqueeStrip />
         {/* SECTION 6: GOLD SHOWCASE */}

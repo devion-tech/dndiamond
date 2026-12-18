@@ -33,9 +33,10 @@ export default function DiamondCard({
   const formattedPrice = `HK$${Number(diamond.priceHKD || 0).toLocaleString("en-US")}`;
   const videoOr360Url = diamond.view360Url || diamond.fullLink || "";
   const showLiveImage = Boolean(diamond.image) && !imgError;
+  const isOutOfStock = diamond.inStock === false;
 
   const handleToggleWishlist = async () => {
-    if (isTogglingWishlist) return;
+    if (isTogglingWishlist || isOutOfStock) return;
     const headers = getAuthHeaders();
     if (
       !token ||
@@ -67,10 +68,15 @@ export default function DiamondCard({
       {/* Top visual stage */}
       <div className="relative  pb-0">
         <div className="relative w-full aspect-[435/338] rounded-[8px] overflow-hidden bg-[#F6F5F3] border border-neutral-100 flex items-center justify-center">
+          {isOutOfStock && (
+            <span className="absolute top-2.5 left-2.5 z-10 px-2.5 py-1 rounded-full bg-red-600/95 text-white text-[9.5px] font-sans font-bold uppercase tracking-[0.16em] shadow-xs pointer-events-none">
+              Stock Out
+            </span>
+          )}
           {/* Live Diamond image or cropped 360° iframe */}
           <Link
             href={`/diamonds/${diamond.id}`}
-            className="w-full h-full flex items-center justify-center cursor-pointer focus:outline-none"
+            className={`w-full h-full flex items-center justify-center cursor-pointer focus:outline-none ${isOutOfStock ? "opacity-75" : ""}`}
             aria-label={`View ${diamond.carat.toFixed(2)} ct ${diamond.shape} diamond`}
           >
             {showLiveImage ? (
@@ -110,8 +116,9 @@ export default function DiamondCard({
 
         <button
           type="button"
-          onClick={() => onToggleCompare(diamond.id)}
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-sans transition-colors cursor-pointer shrink-0 ${isCompared
+          disabled={isOutOfStock}
+          onClick={() => !isOutOfStock && onToggleCompare(diamond.id)}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-sans transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${isCompared
             ? "border-neutral-900 bg-neutral-900 text-white font-semibold"
             : "border-[#D8C1B4] text-[#9E6E58] hover:border-[#9E6E58] hover:bg-[#FAF6F3]"
             }`}
@@ -177,11 +184,23 @@ export default function DiamondCard({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            disabled={isTogglingWishlist}
+            disabled={isTogglingWishlist || isOutOfStock}
             onClick={handleToggleWishlist}
-            title={wishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
-            aria-label={wishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
-            className={`p-1.5 rounded-[5px] border transition-colors cursor-pointer disabled:opacity-50 ${wishlisted
+            title={
+              isOutOfStock
+                ? "Out of Stock"
+                : wishlisted
+                ? "Remove from Wishlist"
+                : "Add to Wishlist"
+            }
+            aria-label={
+              isOutOfStock
+                ? "Out of Stock"
+                : wishlisted
+                ? "Remove from Wishlist"
+                : "Add to Wishlist"
+            }
+            className={`p-1.5 rounded-[5px] border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${wishlisted
               ? "border-rose-200 bg-rose-50 text-rose-600"
               : "border-neutral-200/80 bg-white text-neutral-700 hover:text-rose-600 hover:border-rose-200"
               }`}
@@ -193,22 +212,35 @@ export default function DiamondCard({
 
           <button
             type="button"
-            onClick={() => onViewCertificate(diamond)}
-            className="p-1.5 rounded-[5px] border border-neutral-200/80 bg-white text-neutral-700 hover:text-black hover:border-neutral-400 transition-colors cursor-pointer"
-            title={`Certificate ${diamond.certificate}`}
-            aria-label={`View certificate ${diamond.certificate}`}
+            disabled={isOutOfStock}
+            onClick={() => !isOutOfStock && onViewCertificate(diamond)}
+            className="p-1.5 rounded-[5px] border border-neutral-200/80 bg-white text-neutral-700 hover:text-black hover:border-neutral-400 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            title={isOutOfStock ? "Out of Stock" : `Certificate ${diamond.certificate}`}
+            aria-label={isOutOfStock ? "Out of Stock" : `View certificate ${diamond.certificate}`}
           >
             <FiFileText className="w-3.5 h-3.5" />
           </button>
 
-          <Link
-            href={`/diamonds/${diamond.id}`}
-            className="p-1.5 rounded-[5px] bg-neutral-900 text-white hover:bg-[#9E6E58] transition-colors cursor-pointer"
-            title="View full diamond details"
-            aria-label={`View full details for ${diamond.id}`}
-          >
-            <FiArrowUpRight className="w-3.5 h-3.5" />
-          </Link>
+          {isOutOfStock ? (
+            <button
+              type="button"
+              disabled
+              title="Out of Stock"
+              aria-label="Out of Stock"
+              className="p-1.5 rounded-[5px] bg-neutral-300 text-neutral-500 cursor-not-allowed opacity-60"
+            >
+              <FiArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          ) : (
+            <Link
+              href={`/diamonds/${diamond.id}`}
+              className="p-1.5 rounded-[5px] bg-neutral-900 text-white hover:bg-[#9E6E58] transition-colors cursor-pointer"
+              title="View full diamond details"
+              aria-label={`View full details for ${diamond.id}`}
+            >
+              <FiArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
         </div>
       </div>
     </article>

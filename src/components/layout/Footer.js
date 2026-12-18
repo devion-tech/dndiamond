@@ -279,6 +279,14 @@ export default function Footer() {
                       Certification
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href="/blog"
+                      className="hover:text-white transition-colors duration-300 block py-0.5"
+                    >
+                      Journal
+                    </Link>
+                  </li>
                 </ul>
               </div>
             </div>

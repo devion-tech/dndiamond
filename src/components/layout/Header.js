@@ -294,21 +294,18 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="nav-link-animated flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-all duration-300 cursor-pointer pb-1">
+              {/* <button className="nav-link-animated flex items-center gap-1 text-[11px] sm:text-xs xl:text-[12px] font-medium tracking-widest text-neutral-800 hover:text-neutral-950 uppercase transition-all duration-300 cursor-pointer pb-1">
                 <span>Jewelry</span>
                 <FaChevronDown
                   size={7}
                   className={`text-neutral-400 transition-transform duration-300 ${isJewelryHovered ? "rotate-180" : ""
                     }`}
                 />
-              </button>
-
-              {/* Mega Menu Container */}
+              </button> */}
               <div
                 className={`absolute left-4 right-4 top-full ${isJewelryHovered ? "flex" : "hidden"
                   } flex-col bg-white/95 backdrop-blur-xl border border-neutral-100 rounded-sm p-8 shadow-xl animate-fade-in z-50 text-left cursor-default text-neutral-900`}
               >
-                {/* Tabs Selector */}
                 <div className="flex justify-center border-b border-neutral-100 pb-4 mb-6 gap-8 w-full">
                   <button
                     onClick={() => handleTabClick("labgrown")}
@@ -463,6 +460,15 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                       className="hover:text-neutral-950 transition-colors block py-1 border-b border-transparent hover:border-neutral-200"
                     >
                       Certification
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/blog"
+                      onClick={() => setIsAboutHovered(false)}
+                      className="hover:text-neutral-950 transition-colors block py-1 border-b border-transparent hover:border-neutral-200"
+                    >
+                      Journal
                     </Link>
                   </li>
                 </ul>
@@ -906,6 +912,17 @@ export default function Header({ onOpenCart, onOpenWishlist }) {
                       className="text-[10px] font-medium text-neutral-600 hover:text-neutral-900 uppercase tracking-widest py-0.5"
                     >
                       Certification
+                    </Link>
+
+                    <Link
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setMobileAboutOpen(false);
+                      }}
+                      href="/blog"
+                      className="text-[10px] font-medium text-neutral-600 hover:text-neutral-900 uppercase tracking-widest py-0.5"
+                    >
+                      Journal
                     </Link>
                   </div>
                 )}

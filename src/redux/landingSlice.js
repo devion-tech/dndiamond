@@ -31,8 +31,10 @@ const landingSlice = createSlice({
       })
       .addCase(fetchMainPage.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload?.image;
-        state.bestProducts = action.payload?.best_selling_products;
+        state.items = Array.isArray(action.payload?.image)
+          ? action.payload.image
+          : [];
+        state.bestProducts = action.payload?.best_selling_products || [];
       })
       .addCase(fetchMainPage.rejected, (state, action) => {
         state.loading = false;
